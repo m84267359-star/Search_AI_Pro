@@ -1,8 +1,11 @@
+# GITHUB_REAL_SSE_V1
+from live_progress import publish_progress
+
 import os
 import requests
 
 from flask import Blueprint, request, jsonify
-from flask_login import login_required
+from flask_login import login_required, current_user
 
 from .github_client import get_repository_tree
 from .repository_analyzer import analyze_repository
@@ -104,7 +107,7 @@ def repository_ai_analysis():
     repository = data.get("repository") if isinstance(data, dict) else None
     if not isinstance(repository, str) or not repository.strip() or len(repository) > 300:
         return jsonify(error="Valid repository URL is required"), 400
-    return execute(analyze_repository_ai, repository.strip())
+    return execute_saved("analysis", analyze_repository_ai, repository.strip())
 
 # GITHUB_CHAT_UI_V1
 @github_bp.post('/ask')
@@ -121,7 +124,7 @@ def repository_ask():
         return jsonify(error='Valid repository URL required'), 400
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 2000:
         return jsonify(error='Question must contain 1-2000 characters'), 400
-    return execute(ask_repository, repository.strip(), question.strip())
+    return execute_saved("chat", ask_repository, repository.strip(), question.strip())
 
 # ARCHITECTURE_UI_V1
 @github_bp.post('/architecture')
@@ -132,7 +135,7 @@ def repository_architecture():
     repository = data.get('repository') if isinstance(data, dict) else None
     if not isinstance(repository, str) or not 1 <= len(repository.strip()) <= 300:
         return jsonify(error='Valid repository URL required'), 400
-    return execute(analyze_architecture, repository.strip())
+    return execute_saved("architecture", analyze_architecture, repository.strip())
 
 # REPOSITORY_PDF_V1
 @github_bp.post('/report.pdf')
@@ -155,3 +158,50 @@ def repository_pdf():
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     return send_file(BytesIO(pdf), mimetype='application/pdf', as_attachment=True, download_name='repository-report.pdf')
+
+
+# GITHUB_AI_REPORT_HISTORY_V1
+
+def execute_saved(report_type, action, repository, *args):
+    from .ai_report_history import save_ai_report
+
+    def generate_and_save():
+        publish_progress("Starting GitHub AI request")
+        result = action(repository, *args)
+
+        publish_progress("Saving AI report to PostgreSQL")
+        report_id = save_ai_report(
+            current_user.id,
+            repository,
+            report_type,
+            result,
+            args[0] if report_type == "chat" else None
+        )
+
+        result["report_id"] = report_id
+        result["history_saved"] = True
+        publish_progress("Report saved successfully")
+
+        return result
+
+    return execute(generate_and_save)
+
+
+@github_bp.get("/reports")
+@login_required
+def repository_saved_reports():
+    from .ai_report_history import get_ai_reports
+
+    repository = request.args.get("repository", "").strip()
+
+    if not repository or len(repository) > 300:
+        return jsonify(error="Valid repository required"), 400
+
+    return execute(
+        lambda: {
+            "reports": get_ai_reports(
+                current_user.id,
+                repository
+            )
+        }
+    )

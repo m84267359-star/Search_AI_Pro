@@ -305,7 +305,19 @@ def generate_chat_pdf(title, messages):
         th, td { overflow-wrap:break-word; }
     """
     logo_path = Path(__file__).resolve().parent / 'static/images/search-ai-logo.png'
-    logo_data = base64.b64encode(logo_path.read_bytes()).decode('ascii')
+    from PIL import Image
+    from io import BytesIO
+
+    with Image.open(logo_path) as image:
+        image = image.convert("RGBA")
+        image.thumbnail((192, 192), Image.Resampling.LANCZOS)
+
+        buffer = BytesIO()
+        image.save(buffer, format="PNG", optimize=True)
+
+        logo_data = base64.b64encode(
+            buffer.getvalue()
+        ).decode("ascii")
     document = f"""
     <!DOCTYPE html>
     <html lang="en">

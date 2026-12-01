@@ -86,3 +86,82 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
+
+def send_document(chat_id, filename, pdf_data):
+
+    print("Telegram PDF upload size:", len(pdf_data), "bytes")
+
+    print("Telegram PDF upload size:", len(pdf_data), "bytes")
+
+    if not telegram_enabled():
+        raise TelegramError("Telegram delivery is disabled.")
+
+    if type(chat_id) is not int or not 0 < chat_id < 2**63:
+        raise TelegramError("Invalid Telegram chat ID.")
+
+    if not isinstance(pdf_data, bytes) or not pdf_data.startswith(b"%PDF"):
+        raise TelegramError("Invalid PDF document.")
+
+    if len(pdf_data) > 10 * 1024 * 1024:
+        raise TelegramError("PDF exceeds application size limit.")
+
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+
+    if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token):
+        raise TelegramError("Invalid Telegram bot configuration.")
+
+    try:
+
+        with requests.Session() as session:
+
+            session.trust_env = False
+
+            response = session.post(
+                f"https://api.telegram.org/bot{token}/sendDocument",
+                data={
+                    "chat_id": chat_id,
+                    "caption": "Your Search AI Pro report"
+                },
+                files={
+                    "document": (
+                        filename,
+                        pdf_data,
+                        "application/pdf"
+                    )
+                },
+                timeout=(10, 180),
+                allow_redirects=False
+            )
+
+        if response.status_code != 200:
+            raise TelegramError(
+                f"Telegram PDF upload failed (HTTP {response.status_code})."
+            )
+
+        result = response.json()
+
+        if result.get("ok") is not True:
+            raise TelegramError("Telegram document delivery failed.")
+
+        message_id = result.get("result", {}).get("message_id")
+
+        if type(message_id) is not int:
+            raise TelegramError("Missing delivery confirmation.")
+
+        return {"message_id": message_id}
+
+    except requests.RequestException as exc:
+
+        error_type = type(exc).__name__
+
+        print("Telegram PDF upload error type:", error_type)
+
+        raise TelegramError(
+            "Telegram PDF upload failed: " + error_type
+        ) from None
+
+    except ValueError:
+        raise TelegramError(
+            "Telegram returned an invalid JSON response."
+        ) from None
+

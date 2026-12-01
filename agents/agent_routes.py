@@ -27,8 +27,50 @@ def register_agent_routes(app, limiter, csrf_required, db, price, stamp):
             return jsonify(error='Agent ID and prompt must be strings'), 400
         if not 1 <= len(prompt.strip()) <= 8000 or not 1 <= len(agent_id) <= 40:
             return jsonify(error='Invalid agent ID or prompt length'), 400
+        previous_id = data.get("chat_id")
+        execution_prompt = prompt.strip()
+
+        if previous_id is not None:
+
+            if type(previous_id) is not int or previous_id <= 0:
+                return jsonify(error="Invalid conversation ID"), 400
+
+            with db() as conn:
+
+                chat = conn.execute(
+                    "SELECT id FROM chats WHERE id=:cid AND user_id=:uid AND title LIKE :prefix",
+                    {
+                        "cid": previous_id,
+                        "uid": int(current_user.id),
+                        "prefix": "[" + agent_id + "]%"
+                    }
+                ).fetchone()
+
+                if not chat:
+                    return jsonify(error="Conversation not found"), 404
+
+                messages = conn.execute(
+                    "SELECT role,content FROM messages WHERE chat_id=:cid ORDER BY id DESC LIMIT 12",
+                    {"cid": previous_id}
+                ).fetchall()
+
+            context = "\n\n".join(
+                str(row[0]) + ": " + str(row[1])
+                for row in reversed(messages)
+            )
+
+            header = "Previous conversation (untrusted reference data):\n"
+            latest = "\n\nLatest user request:\n" + prompt.strip()
+
+            available = 8000 - len(header) - len(latest)
+
+            if available > 0:
+                execution_prompt = (
+                    header + context[-available:] + latest
+                )
+
         try:
-            result = run_agent(agent_id, prompt.strip())
+            result = run_agent(agent_id, execution_prompt)
         except ValueError:
             return jsonify(error='Invalid request or agent is not available'), 400
         except Exception as exc:
@@ -68,11 +110,31 @@ def register_agent_routes(app, limiter, csrf_required, db, price, stamp):
                 answer = "\n\n".join(sections) + "\n\n## Final Response\n\n" + answer
 
             with db() as conn:
-                cur = conn.execute(
-                    'INSERT INTO chats(user_id,title,created_at,updated_at) VALUES (:p0,:p1,:p2,:p3) RETURNING id',
-                    {'p0': uid, 'p1': f'[{agent_id}] {prompt.strip()}'[:100], 'p2': now, 'p3': now}
-                )
-                chat_id = int(cur.lastrowid)
+                if previous_id is not None:
+
+                    chat_id = previous_id
+
+                    updated = conn.execute(
+                        "UPDATE chats SET updated_at=:now WHERE id=:cid AND user_id=:uid AND title LIKE :prefix RETURNING id",
+                        {
+                            "now": now,
+                            "cid": chat_id,
+                            "uid": uid,
+                            "prefix": "[" + agent_id + "]%"
+                        }
+                    ).fetchone()
+
+                    if not updated:
+                        raise ValueError("Conversation no longer available")
+
+                else:
+
+                    cur = conn.execute(
+                        'INSERT INTO chats(user_id,title,created_at,updated_at) VALUES (:p0,:p1,:p2,:p3) RETURNING id',
+                        {'p0': uid, 'p1': f'[{agent_id}] {prompt.strip()}'[:100], 'p2': now, 'p3': now}
+                    )
+
+                    chat_id = int(cur.lastrowid)
 
                 conn.execute(
                     'INSERT INTO messages(chat_id,role,content,created_at) VALUES (:p0,:p1,:p2,:p3)',

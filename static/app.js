@@ -3,8 +3,74 @@ let chatId=null,registerMode=false,busy=false,settings=null,docs=[];
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
 async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'X-CSRF-Token':csrf,...(opts.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(opts.headers||{})}});let d=await r.json().catch(()=>({error:'Unexpected response'}));if(!r.ok)throw Error(d.error||'Request failed');return d}
 const json=(method,body)=>({method,body:JSON.stringify(body)});
-function showPage(name){for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Search',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
-async function init(){const me=await api('/api/me');$('auth').hidden=me.authenticated;$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme);await Promise.all([refreshChats(),refreshDocs()]);showPage('chat')}
+
+// PERSISTENT_PAGE_NAVIGATION_V1
+
+const workspacePages = [
+    'chat', 'documents', 'usage', 'settings',
+    'admin', 'github', 'agents', 'mcp', 'scheduler'
+];
+
+function saveWorkspacePage(name) {
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.set('page', name);
+
+    if (name === 'chat' && chatId) {
+        url.searchParams.set('chat', String(chatId));
+    } else {
+        url.searchParams.delete('chat');
+    }
+
+    window.history.replaceState(null, '', url);
+}
+
+async function restoreWorkspacePage() {
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    let page = params.get('page') || 'chat';
+
+    if (!workspacePages.includes(page)) {
+        page = 'chat';
+    }
+
+    if (page === 'admin' && $('admin-tab').hidden) {
+        page = 'chat';
+    }
+
+    const savedChat = params.get('chat');
+
+    if (page === 'chat' && savedChat &&
+        /^[0-9]+$/.test(savedChat)) {
+
+        try {
+            await openChat(savedChat);
+            return;
+        } catch (error) {
+            chatId = null;
+        }
+    }
+
+    if (page === 'chat') {
+        showPage('chat');
+        return;
+    }
+
+    const tab = $(page + '-tab');
+
+    if (tab && !tab.hidden) {
+        tab.click();
+    } else {
+        showPage('chat');
+    }
+}
+
+function showPage(name){saveWorkspacePage(name);for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Search',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
+async function init(){const me=await api('/api/me');$('auth').hidden=me.authenticated;$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme);await Promise.all([refreshChats(),refreshDocs()]);await restoreWorkspacePage()}
 $('toggle-auth').onclick=()=>{registerMode=!registerMode;$('auth-title').textContent=registerMode?'Create your account':'Welcome back';$('auth-submit').textContent=registerMode?'Register':'Sign in';$('toggle-auth').textContent=registerMode?'Already registered? Sign in':'Create an account';$('auth-error').textContent=''};
 $('auth-form').onsubmit=async e=>{e.preventDefault();try{await api(registerMode?'/api/register':'/api/login',json('POST',{email:$('email').value,password:$('password').value}));$('password').value='';await init()}catch(err){$('auth-error').textContent=err.message}};
 $('logout').onclick=async()=>{await api('/api/logout',json('POST',{}));chatId=null;await init()};
@@ -1082,20 +1148,267 @@ document.getElementById('kb-refresh').onclick=refreshKnowledgeBase;
  function stats(d){const r=d.repository||{};const root=el('gh-summary');root.replaceChildren();for(const [label,value] of [['Repository',r.full_name],['Files',d.total_files],['Folders',d.total_folders],['Language',r.language||'Unknown'],['Stars',r.stars],['Size (KB)',Math.round((d.total_bytes||0)/1024)]]){const card=node('div',undefined,'gh-stat');card.append(node('small',label),node('strong',String(value??'—')));root.append(card);} }
  function files(rows){const root=el('gh-files');root.replaceChildren();if(!rows.length)root.append(node('p','No matching files.'));for(const f of rows){const b=node('button',f.path+(f.line?' : '+f.line:''),'gh-file');b.type='button';if(f.reason)b.title=f.reason;if(f.category)b.append(node('small',f.category,'gh-tag'));if(f.content)b.append(node('small',f.content,'gh-snippet'));b.onclick=()=>{if(f.type==='folder'){el('gh-query').value=f.path;el('gh-mode').value='filename';el('gh-search-form').requestSubmit();return;}run(async v=>{const d=await req('file',{repository:activeRepo,path:f.path});if(v!==epoch)return;el('gh-file-title').textContent=d.path;const code=node('code',d.content);el('gh-code').replaceChildren(code);status('File loaded · '+(d.lines??d.content.split('\n').length)+' lines');});};root.append(b);} }
  function analysis(d){const root=el('gh-analysis');root.replaceChildren();const cards=node('div',undefined,'gh-summary');const bar=node('div',undefined,'gh-bar');for(const [key,label] of [['useful','Useful'],['review','Needs review'],['unnecessary','Possibly unnecessary']]){const x=d.categories?.[key]||{};const pct=Math.max(0,Math.min(100,Number(x.file_percentage)||0));const card=node('div',undefined,'gh-stat gh-'+key);card.append(node('small',label),node('strong',pct+'%'),node('small',(x.files||0)+' files · '+(x.size_percentage||0)+'% of bytes'));cards.append(card);const seg=node('span',undefined,'gh-'+key);seg.style.width=pct+'%';bar.append(seg);}root.append(cards,bar,node('p','Duplicate groups: '+(d.duplicate_group_count||0)+' · Classification is heuristic; review before deleting.'));for(const g of (d.duplicate_groups||[]).slice(0,20)){const details=node('details');details.append(node('summary','Duplicate group · '+g.count+' files'));for(const p of g.files||[])details.append(node('div',typeof p==='string'?p:p.path));root.append(details);}const ext=node('details');ext.append(node('summary','File types'));for(const [k,v] of Object.entries(d.extensions||{}))ext.append(node('div',k+': '+(typeof v==='object'?JSON.stringify(v):v)));root.append(ext);}
- function load(analyze){run(async v=>{const r=repo();clear();const d=await req(analyze?'analyze':'repository',{repository:r});if(v!==epoch)return;activeRepo=r;originalFiles=d.files||[];stats(d);files(originalFiles);remember(d,r,analyze);if(analyze)analysis(d);status((d.truncated?'Partial repository listing · ':'')+(d.total_files||0)+' files loaded');});}
+ function load(analyze){run(async v=>{const r=repo();clear();const d=await req(analyze?'analyze':'repository',{repository:r});if(v!==epoch)return;activeRepo=r;originalFiles=d.files||[];stats(d);files(originalFiles);await remember(d,r,analyze);if(analyze)analysis(d);status((d.truncated?'Partial repository listing · ':'')+(d.total_files||0)+' files loaded');});}
 
  // GITHUB_HISTORY_V1
- const historyKey=()=>{const email=el('user-email').textContent.trim().toLowerCase();return email?'search-ai.github.history.v1:'+email:null;};
- function readHistory(){try{const k=historyKey();const a=k?JSON.parse(localStorage.getItem(k)||'[]'):[];return Array.isArray(a)?a:[];}catch(e){return [];}}
- function saveHistory(a){try{const k=historyKey();if(!k)throw Error('Login required');localStorage.setItem(k,JSON.stringify(a));return true;}catch(e){toast('Repository history could not be saved');return false;}}
- function remember(d,r,analyzed){const name=d.repository?.full_name;if(!name)return;const a=readHistory();const old=a.find(x=>x.name===name);saveHistory([{name,url:'https://github.com/'+name,date:new Date().toISOString(),analyzed:analyzed||!!old?.analyzed},...a.filter(x=>x.name!==name)].slice(0,50));renderHistory();}
- function renderHistory(){const root=el('gh-history-list');root.replaceChildren();const a=readHistory();if(!a.length)root.append(node('p','No repository history yet.'));for(const x of a){const row=node('div',undefined,'gh-history-row');const info=node('div');info.append(node('strong',x.name),node('small',new Date(x.date).toLocaleString()+(x.analyzed?' · Analyzed':'')));const open=node('button','Reopen');open.type='button';open.onclick=()=>{if(working)return;el('gh-repo').value=x.url;load(!!x.analyzed);};const del=node('button','Delete');del.type='button';del.onclick=()=>{if(working)return;if(saveHistory(readHistory().filter(y=>y.name!==x.name)))renderHistory();};row.append(info,open,del);root.append(row);}}
+
+ // GITHUB_POSTGRES_HISTORY_FRONTEND_V3
+
+ let historyVersion = 0;
+ let historyBusy = false;
+
+ function historyAccount() {
+     return el('user-email').textContent.trim().toLowerCase();
+ }
+
+ function historyContext() {
+     return {
+         account: historyAccount(),
+         version: historyVersion
+     };
+ }
+
+ function historyValid(ctx) {
+     return ctx.account &&
+         ctx.account === historyAccount() &&
+         ctx.version === historyVersion &&
+         !el('workspace').hidden;
+ }
+
+ // Read history from PostgreSQL
+
+ async function readHistory(ctx) {
+
+     if (!historyValid(ctx)) {
+         throw Error('Account changed');
+     }
+
+     return await api('/api/github/history');
+ }
+
+ // Save repository to PostgreSQL
+
+ async function remember(d, r, analyzed) {
+
+     const name = d.repository?.full_name;
+
+     if (!name) return;
+
+     const ctx = historyContext();
+
+     try {
+
+         
+
+         if (!historyValid(ctx)) return;
+
+         await api(
+             '/api/github/history',
+             json('POST', {
+                 name: name,
+                 analyzed: !!analyzed
+             })
+         );
+
+         if (historyValid(ctx) &&
+             !el('gh-history-panel').hidden) {
+
+             await renderHistory();
+         }
+
+     } catch (e) {
+
+         toast('History save failed: ' + e.message);
+     }
+ }
+
+ // Display database history
+
+ async function renderHistory() {
+
+     if (historyBusy) return;
+
+     const ctx = historyContext();
+     const root = el('gh-history-list');
+
+     historyBusy = true;
+
+     root.replaceChildren(
+         node('p', 'Loading repository history...')
+     );
+
+     try {
+
+         
+
+         if (!historyValid(ctx)) return;
+
+         const rows = await readHistory(ctx);
+
+         if (!historyValid(ctx)) return;
+
+         root.replaceChildren();
+
+         if (!rows.length) {
+
+             root.append(
+                 node('p', 'No repository history yet.')
+             );
+         }
+
+         for (const x of rows) {
+
+             const row = node(
+                 'div', undefined, 'gh-history-row'
+             );
+
+             const info = node('div');
+
+             info.append(
+                 node('strong', x.name),
+                 node(
+                     'small',
+                     new Date(x.date).toLocaleString() +
+                     (x.analyzed ? ' - Analyzed' : '')
+                 )
+             );
+
+             const open = node('button', 'Reopen');
+
+             open.type = 'button';
+
+             open.onclick = () => {
+
+                 if (working || historyBusy ||
+                     !historyValid(ctx)) return;
+
+                 el('gh-repo').value = x.url;
+
+                 load(!!x.analyzed);
+             };
+
+             const del = node('button', 'Delete');
+
+             del.type = 'button';
+
+             del.onclick = async () => {
+
+                 if (working || historyBusy ||
+                     !historyValid(ctx)) return;
+
+                 if (!confirm('Delete this repository history?')) {
+                     return;
+                 }
+
+                 historyBusy = true;
+
+                 try {
+
+                     await api(
+                         '/api/github/history/item',
+                         json('DELETE', {
+                             name: x.name
+                         })
+                     );
+
+                     if (historyValid(ctx)) {
+                         toast('Repository history deleted');
+                     }
+
+                 } catch (e) {
+
+                     toast(e.message);
+
+                 } finally {
+
+                     if (historyValid(ctx)) {
+                         historyBusy = false;
+                         await renderHistory();
+                     }
+                 }
+             };
+
+             row.append(info, open, del);
+             root.append(row);
+         }
+
+     } catch (e) {
+
+         if (historyValid(ctx)) {
+
+             root.replaceChildren(
+                 node('p', 'Unable to load history: ' + e.message)
+             );
+         }
+
+     } finally {
+
+         if (historyValid(ctx)) {
+             historyBusy = false;
+         }
+     }
+ }
+
  function resetRepo(){if(working)return;clear();el('gh-repo').value='';el('gh-query').value='';el('gh-mode').value='filename';status('Enter a repository URL to begin.');}
  el('gh-clear-repo').onclick=resetRepo;
  el('gh-clear-search').onclick=()=>{if(working)return;el('gh-query').value='';el('gh-mode').value='filename';if(activeRepo)files(originalFiles);else el('gh-files').replaceChildren();status(activeRepo?'Search cleared · Repository files restored':'Enter a repository URL to begin.');};
  el('gh-history-toggle').onclick=()=>{const p=el('gh-history-panel');p.hidden=!p.hidden;el('gh-history-toggle').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)renderHistory();};
- el('gh-history-clear').onclick=()=>{if(!working&&confirm('Delete all saved repository history for this account?')){if(saveHistory([]))renderHistory();}};
- el('logout').addEventListener('click',()=>{el('gh-history-list').replaceChildren();el('gh-history-panel').hidden=true;el('gh-history-toggle').setAttribute('aria-expanded','false');});
+
+ el('gh-history-clear').onclick = async () => {
+
+     if (working || historyBusy) return;
+
+     if (!confirm('Delete all saved repository history for this account?')) {
+         return;
+     }
+
+     const ctx = historyContext();
+
+     historyBusy = true;
+
+     try {
+
+         
+
+         if (!historyValid(ctx)) return;
+
+         await api(
+             '/api/github/history',
+             {method: 'DELETE'}
+         );
+
+         if (historyValid(ctx)) {
+             toast('Repository history cleared');
+         }
+
+     } catch (e) {
+
+         toast(e.message);
+
+     } finally {
+
+         if (historyValid(ctx)) {
+             historyBusy = false;
+             await renderHistory();
+         }
+     }
+ };
+
+
+ el('logout').addEventListener('click', () => {
+
+     historyVersion++;
+     historyBusy = false;
+
+     el('gh-history-list').replaceChildren();
+
+     el('gh-history-panel').hidden = true;
+
+     el('gh-history-toggle').setAttribute(
+         'aria-expanded', 'false'
+     );
+ });
+
  // GITHUB_AI_UI_V1
  function clearAI(){el('gh-ai-panel').hidden=true;el('gh-ai-status').textContent='';el('gh-ai-meta').textContent='';el('gh-ai-files').replaceChildren();el('gh-ai-details').hidden=true;el('gh-ai-report').replaceChildren();delete el('gh-ai-report').dataset.raw;el('gh-ai-copy').disabled=true;}
  el('gh-ai-clear').onclick=()=>{if(!working)clearAI();};
@@ -1270,19 +1583,537 @@ function showWorkflow(d){
  });
  $('agent-answer').before(panel);
 }
-function reset(){ chatId=null; clearWorkflow(); $('agent-prompt').value=''; $('agent-answer').replaceChildren(); delete $('agent-answer').dataset.raw; $('agent-meta').textContent=''; $('agent-copy').disabled=true; }
+// EMAIL_AGENT_INTEGRATION_V1
+let emailConversation = [];
+mountEmailAgent(api, json, toast);
+let agentConversationId = null;
+
+
+// AGENT_HISTORY_BUTTON_FIX_V1
+function restoreAgentHistoryButtons(){
+
+    document.querySelectorAll(
+        'button[data-agent-history]'
+    ).forEach(button => {
+
+        button.disabled =
+            button.dataset.agentAvailable !== 'true';
+
+    });
+}
+
+['agent-telegram-sent', 'email-agent-sent'].forEach(event => {
+
+    document.addEventListener(event, () => {
+
+        requestAnimationFrame(() => {
+            restoreAgentHistoryButtons();
+        });
+
+        setTimeout(restoreAgentHistoryButtons, 300);
+        setTimeout(restoreAgentHistoryButtons, 1000);
+
+    });
+
+});
+
+
+document.addEventListener('agent-telegram-sent', () => {
+    agentConversationId = null;
+
+
+    if(selected !== 'automation') return;
+
+    emailConversation = [];
+    chatId = null;
+
+    window.emailAgentUI?.close();
+
+    clearWorkflow();
+
+    $('agent-prompt').value = '';
+    $('agent-answer').replaceChildren();
+
+    delete $('agent-answer').dataset.raw;
+
+    $('agent-meta').textContent = '';
+    $('agent-copy').disabled = true;
+
+    const historyButton = Array.from(
+        document.querySelectorAll('.agent-card')
+    ).filter(card =>
+        card.textContent.includes('Automation Agent')
+    ).flatMap(card =>
+        Array.from(card.querySelectorAll('button'))
+    ).find(button =>
+        button.textContent.trim() === 'History'
+    );
+
+    if(historyButton && !running){
+        historyButton.click();
+    }
+
+});
+
+
+document.addEventListener('email-agent-sent', () => {
+    agentConversationId = null;
+
+    emailConversation = [];
+    chatId = null;
+
+    clearWorkflow();
+
+    $('agent-prompt').value = '';
+    $('agent-answer').replaceChildren();
+
+    delete $('agent-answer').dataset.raw;
+
+    $('agent-meta').textContent = '';
+    $('agent-copy').disabled = true;
+});
+
+
+function reset(){
+    agentConversationId = null;
+    emailConversation = [];
+    window.emailAgentUI?.close();
+    if(selected === 'email'){
+        window.emailAgentUI?.open();
+    }
+    chatId=null;
+    clearWorkflow(); $('agent-prompt').value=''; $('agent-answer').replaceChildren(); delete $('agent-answer').dataset.raw; $('agent-meta').textContent=''; $('agent-copy').disabled=true; }
  function lock(on){running=on;$('agent-run').disabled=on;$('agent-clear').disabled=on;$('agent-prompt').disabled=on;for(const b of $('agents-grid').querySelectorAll('button'))b.disabled=on||b.dataset.enabled!=='true';}
- async function load(){const v=epoch; $('agents-status').textContent='Loading agents…';try{const d=await api('/api/agents');if(v!==epoch)return;const grid=$('agents-grid');grid.replaceChildren();for(const a of d.agents){const card=document.createElement('article');card.className='agent-card';const icon=document.createElement('span');icon.className='agent-icon';icon.textContent=icons[a.id]||'✦';const title=document.createElement('h3');title.textContent=a.name;const desc=document.createElement('p');desc.textContent=a.description;const status=document.createElement('small');status.textContent=a.enabled?'Available':'Coming soon';status.className=a.enabled?'agent-ready':'hint';const b=document.createElement('button');b.type='button';b.dataset.enabled=String(a.enabled);b.disabled=!a.enabled||running;b.textContent=a.enabled?'Open agent':'Coming soon';b.onclick=()=>{if(running)return;selected=a.id;reset();$('data-work').hidden=a.id!=='data';if(a.id==='data'){$('agent-work').hidden=true;$('data-file').focus();return;}$('agent-name').textContent=a.name;$('agent-work').hidden=false;$('agent-prompt').focus();};card.append(icon,title,desc,status,b);grid.append(card);} $('agents-status').textContent='';}catch(e){if(v===epoch)$('agents-status').textContent=e.message;}}
+ async function load(){const v=epoch; $('agents-status').textContent='Loading agents…';try{const d=await api('/api/agents');if(v!==epoch)return;const grid=$('agents-grid');grid.replaceChildren();for(const a of d.agents){const card=document.createElement('article');card.className='agent-card';const icon=document.createElement('span');icon.className='agent-icon';icon.textContent=icons[a.id]||'✦';const title=document.createElement('h3');title.textContent=a.name;const desc=document.createElement('p');desc.textContent=a.description;const status=document.createElement('small');status.textContent=a.enabled?'Available':'Coming soon';status.className=a.enabled?'agent-ready':'hint';const b=document.createElement('button');b.type='button';b.dataset.enabled=String(a.enabled);b.disabled=!a.enabled||running;b.textContent=a.enabled?'Open agent':'Coming soon';b.onclick=()=>{if(running)return;selected=a.id;reset();$('data-work').hidden=a.id!=='data';if(a.id==='data'){$('agent-work').hidden=true;$('data-file').focus();return;}$('agent-name').textContent=a.name;$('agent-work').hidden=false;$('agent-prompt').focus();};const historyBtn = document.createElement('button');
+
+historyBtn.type = 'button';
+historyBtn.textContent = 'History';
+historyBtn.dataset.enabled = String(a.enabled);
+historyBtn.disabled = !a.enabled || running;
+historyBtn.dataset.agentHistory = a.id;
+historyBtn.dataset.agentAvailable = a.enabled ? 'true' : 'false';
+
+historyBtn.onclick = async () => {
+
+    if(running) return;
+
+    selected = a.id;
+    reset();
+
+    $('data-work').hidden = true;
+    $('agent-work').hidden = false;
+    $('agent-name').textContent = a.name + ' History';
+
+    const root = $('agent-answer');
+    root.replaceChildren();
+
+    const search = document.createElement('input');
+    search.placeholder = 'Search agent history...';
+    search.style.width = '100%';
+
+    const results = document.createElement('div');
+
+    root.append(search, results);
+
+    if(a.id === 'automation'){
+
+        const deliveryBtn = document.createElement('button');
+        deliveryBtn.type = 'button';
+        deliveryBtn.textContent = 'Telegram Delivery History';
+
+        const deliveryRoot = document.createElement('div');
+
+        deliveryBtn.onclick = async () => {
+
+            try{
+
+                const d = await api('/api/agents/delivery/history');
+
+                if(!deliveryRoot.isConnected) return;
+
+                deliveryRoot.replaceChildren();
+
+                for(const item of d.history || []){
+
+                    const detail = document.createElement('details');
+
+                    const summary = document.createElement('summary');
+
+                    summary.textContent =
+                        'Telegram - ' +
+                        (item.delivery_format || 'text').toUpperCase() +
+                        ' - ' + item.status +
+                        ' - ' + new Date(item.created_at).toLocaleString();
+
+                    const body = document.createElement('pre');
+
+                    body.style.whiteSpace = 'pre-wrap';
+                    body.textContent = item.content;
+
+                    detail.append(summary, body);
+                    deliveryRoot.append(detail);
+                }
+
+                if(!deliveryRoot.children.length){
+                    deliveryRoot.textContent = 'No Telegram deliveries found';
+                }
+
+                deliveryRoot.scrollIntoView({
+                    behavior:'smooth',
+                    block:'start'
+                });
+
+            }catch(e){
+                deliveryRoot.textContent = e.message;
+            }
+        };
+
+        root.prepend(deliveryBtn);
+        root.append(deliveryRoot);
+    }
+
+    requestAnimationFrame(() => {
+        root.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    });
+
+    let version = 0;
+
+    async function loadHistory(){
+
+        const current = ++version;
+
+        try{
+            const d = await api(
+                '/api/agents/history/' + a.id +
+                '?q=' + encodeURIComponent(search.value)
+            );
+
+            if(current !== version || selected !== a.id ||
+               !results.isConnected) return;
+
+            results.replaceChildren();
+
+            for(const item of d.history || []){
+
+                const detail = document.createElement('details');
+                detail.style.marginTop = '12px';
+
+                const summary = document.createElement('summary');
+                summary.textContent = item.title;
+
+                const date = document.createElement('p');
+                date.textContent = new Date(
+                    item.created_at
+                ).toLocaleString();
+
+                const content = document.createElement('div');
+
+                const pdf = document.createElement('button');
+                pdf.type = 'button';
+                pdf.textContent = 'Download PDF';
+
+                pdf.onclick = () => {
+                    window.location.href =
+                        '/api/chats/' + item.id + '/export.pdf';
+                };
+
+                const actions = document.createElement('div');
+actions.className = 'agent-history-actions';
+
+function action(label, handler){
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = label;
+
+    button.onclick = async () => {
+
+        if(running) return;
+
+        button.disabled = true;
+
+        try{
+
+            const record = await api(
+                '/api/agents/history/' +
+                a.id + '/' + item.id
+            );
+
+            if(running || selected !== a.id ||
+               !actions.isConnected) return;
+
+            await handler(record);
+
+        }catch(e){
+
+            toast(e.message);
+
+        }finally{
+
+            button.disabled = false;
+        }
+    };
+
+    actions.append(button);
+
+    return button;
+}
+
+function latest(record, role){
+
+    return [...(record.messages || [])]
+        .reverse()
+        .find(message => message.role === role)
+        ?.content || '';
+}
+
+function reopen(record, continueChat){
+
+    if($('agent-prompt').value.trim() &&
+       !confirm('Replace the current prompt?')) return false;
+
+    selected = a.id;
+
+    reset();
+
+    $('agent-name').textContent = a.name;
+    $('data-work').hidden = true;
+    $('agent-work').hidden = false;
+
+    if(continueChat){
+
+        agentConversationId = Number(record.chat.id);
+        chatId = agentConversationId;
+
+        const root = $('agent-answer');
+
+        for(const message of record.messages || []){
+
+            const section = document.createElement('section');
+            section.className = 'reopened-agent-message';
+
+            const heading = document.createElement('h4');
+            heading.textContent = message.role === 'user'
+                ? 'You'
+                : a.name;
+
+            const body = document.createElement('div');
+
+            if(message.role === 'user'){
+                body.textContent = message.content;
+            }else{
+                renderMarkdown(body, message.content);
+            }
+
+            section.append(heading, body);
+            root.append(section);
+        }
+
+        root.dataset.raw = latest(record, 'assistant');
+
+        $('agent-copy').disabled = false;
+
+        $('agent-meta').textContent =
+            'Continuing saved conversation #' +
+            agentConversationId;
+    }
+
+    $('agent-prompt').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+
+    $('agent-prompt').focus();
+
+    return true;
+}
+
+if(a.id !== 'data'){
+
+    action('Continue Chat', record => {
+
+        reopen(record, true);
+    });
+
+    action('Reuse Prompt', record => {
+
+        const prompt = latest(record, 'user');
+
+        if(!prompt) return toast('No saved prompt found');
+
+        if(reopen(record, false)){
+
+            $('agent-prompt').value = prompt;
+
+            toast('Prompt restored. Edit or run it again.');
+        }
+    });
+
+    action('Resend Report', record => {
+
+        const answer = latest(record, 'assistant');
+
+        if(!answer) return toast('No saved response found');
+
+        if(!reopen(record, true)) return;
+
+        if(a.id === 'email'){
+
+            window.emailAgentUI?.open();
+            window.emailAgentUI?.draft(answer);
+
+            const compose = $('email-compose-btn');
+
+            if(compose && !compose.hidden){
+                compose.click();
+            }else{
+                toast('Saved response is not a complete email draft');
+            }
+
+        }else{
+
+            showAgentDelivery(
+                api,
+                json,
+                toast,
+                {answer: answer, steps: []},
+                'Send saved report',
+                a.id
+            );
+        }
+    });
+}
+
+action('Copy Prompt', async record => {
+
+    await navigator.clipboard.writeText(
+        latest(record, 'user')
+    );
+
+    toast('Prompt copied');
+});
+
+action('Copy Response', async record => {
+
+    await navigator.clipboard.writeText(
+        latest(record, 'assistant')
+    );
+
+    toast('Response copied');
+});
+
+detail.append(summary, date, actions, pdf, content);
+
+                detail.addEventListener('toggle', async () => {
+
+                    if(!detail.open || content.dataset.loaded)
+                        return;
+
+                    try{
+                        const record = await api(
+                            '/api/agents/history/' +
+                            a.id + '/' + item.id
+                        );
+
+                        for(const message of record.messages || []){
+
+                            const heading =
+                                document.createElement('h4');
+
+                            heading.textContent =
+                                message.role === 'user'
+                                ? 'User Query'
+                                : 'Agent Response';
+
+                            const body =
+                                document.createElement('div');
+
+                            renderMarkdown(
+                                body,
+                                String(message.content || '')
+                            );
+
+                            content.append(heading, body);
+                        }
+
+                        content.dataset.loaded = 'true';
+
+                    }catch(e){
+                        content.textContent = e.message;
+                    }
+                });
+
+                results.append(detail);
+            }
+
+            if(!results.children.length){
+                results.textContent = 'No history found';
+            }
+
+        }catch(e){
+            results.textContent = e.message;
+        }
+    }
+
+    let timer;
+
+    search.oninput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(loadHistory, 300);
+    };
+
+    await loadHistory();
+};
+
+card.append(icon,title,desc,status,b,historyBtn);
+grid.append(card);} $('agents-status').textContent='';}catch(e){if(v===epoch)$('agents-status').textContent=e.message;}}
  $('agents-tab').onclick=()=>{showPage('agents');if(!running)load();};
- $('agent-form').onsubmit=async e=>{e.preventDefault();if(running||!selected)return;const prompt=$('agent-prompt').value.trim();if(!prompt)return;const v=epoch;lock(true);clearWorkflow();$('agent-answer').replaceChildren();delete $('agent-answer').dataset.raw;$('agent-copy').disabled=true;$('agent-meta').textContent='Generating response…';try{const d=await api('/api/agents/run',json('POST',{agent_id:selected,prompt}));if(v!==epoch)return;
+ $('agent-form').onsubmit=async e=>{e.preventDefault();if(running||!selected)return;const prompt=$('agent-prompt').value.trim();if(!prompt)return;const v=epoch;lock(true);clearWorkflow();$('agent-answer').replaceChildren();delete $('agent-answer').dataset.raw;$('agent-copy').disabled=true;$('agent-meta').textContent='Generating response…';try{window.emailAgentUI?.draft('');
+
+const d = await api(
+    '/api/agents/run',
+    json('POST', {
+        agent_id: selected,
+        prompt: prompt,
+        chat_id: agentConversationId
+    })
+);
+
+if(v !== epoch) return;
+
 if(d.chat_id){
+    agentConversationId = d.chat_id;
     chatId=d.chat_id;
     refreshChats();
 }else{
     chatId=null;
     toast('Agent response generated but history was not saved');
 }
-renderMarkdown($('agent-answer'),d.answer);if(selected==='automation')showWorkflow(d);$('agent-meta').textContent=d.model+' · Input: '+(d.input_tokens??'Unknown')+' · Output: '+(d.output_tokens??'Unknown')+' · Thinking: '+(d.thinking_tokens??'Not reported');$('agent-copy').disabled=false;}catch(err){if(v===epoch)$('agent-meta').textContent=err.message;}finally{if(v===epoch)lock(false);}};
+renderMarkdown($('agent-answer'),d.answer);
+
+if(selected === 'email'){
+    emailConversation.push({
+        role:'User',
+        content:prompt
+    });
+
+    emailConversation.push({
+        role:'Email Agent',
+        content:d.answer
+    });
+
+    window.emailAgentUI?.draft(d.answer);
+    $('agent-prompt').value = '';
+}if(selected === 'automation'){
+    showWorkflow(d);
+
+    showAgentDelivery(api, json, toast, d, prompt);
+
+}$('agent-meta').textContent=d.model+' · Input: '+(d.input_tokens??'Unknown')+' · Output: '+(d.output_tokens??'Unknown')+' · Thinking: '+(d.thinking_tokens??'Not reported');$('agent-copy').disabled=false;}catch(err){if(v===epoch)$('agent-meta').textContent=err.message;}finally{if(v===epoch)lock(false);}};
  $('agent-clear').onclick=reset;
  $('agent-copy').onclick=()=>navigator.clipboard.writeText($('agent-answer').dataset.raw||$('agent-answer').textContent).then(()=>toast('Copied')).catch(()=>toast('Copy failed'));
  $('logout').addEventListener('click',()=>{epoch++;selected=null;reset();$('agent-work').hidden=true;$('agents-grid').replaceChildren();$('agents-status').textContent='';lock(false);});
@@ -1360,3 +2191,414 @@ el('target').onchange=fields;el('type').onchange=fields;el('cancel').onclick=res
  $('notification-bell').addEventListener('click',()=>{if(!$('nt-panel').hidden)action();});
  new MutationObserver(()=>{epoch++;busy=false;clear();out.textContent='';for(const b of root.querySelectorAll('button'))b.disabled=false;}).observe(workspace,{attributes:true,attributeFilter:['hidden']});
 })();
+
+// UNIVERSAL_AI_RESPONSE_DELIVERY_V1
+(() => {
+
+    const selectors = [
+        '.message.assistant .message-content',
+        '.gh-chat-answer',
+        '#gh-ai-report',
+        '#gh-arch-report'
+    ].join(',');
+
+    function addResponseDelivery(element) {
+
+        const answer = String(
+            element.dataset.raw || ''
+        ).trim();
+
+        if (!answer) return;
+
+        const root = element.closest('.message.assistant')
+            || element;
+
+        if (root.querySelector(
+            ':scope > .agent-delivery-panel'
+        )) return;
+
+        let type = 'chat';
+
+        if (element.closest('#github-page')) {
+            type = 'github';
+        }
+
+        showAgentDelivery(
+            api,
+            json,
+            toast,
+            {answer: answer},
+            '',
+            type,
+            root
+        );
+    }
+
+    let timer;
+
+    const observer = new MutationObserver(() => {
+
+        clearTimeout(timer);
+
+        timer = setTimeout(() => {
+
+            document.querySelectorAll(selectors)
+                .forEach(addResponseDelivery);
+
+        }, 500);
+
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-raw']
+    });
+
+    document.querySelectorAll(selectors)
+        .forEach(addResponseDelivery);
+
+})();
+
+
+
+// GLOBAL_AI_PROCESSING_V2
+
+(() => {
+
+    const originalApi = api;
+
+    const operations = [
+
+        [/\/api\/email\/send/, 'Sending Email'],
+        [/\/api\/email\//, 'Processing Email Request'],
+        [/\/api\/agents\/delivery\/telegram/, 'Sending Telegram Message'],
+        [/\/api\/telegram\//, 'Processing Telegram Request'],
+
+        [/\/api\/github\/ai-analyze/, 'Analyzing Repository with AI'],
+        [/\/api\/github\/ask/, 'Generating Repository Answer'],
+        [/\/api\/github\/architecture/, 'Generating Architecture'],
+        [/\/api\/github\/report/, 'Generating PDF Report'],
+        [/\/api\/github\/repository/, 'Loading GitHub Repository'],
+        [/\/api\/github\/analyze/, 'Analyzing Repository'],
+        [/\/api\/github\/search/, 'Searching Repository'],
+        [/\/api\/github\/file/, 'Reading Source File'],
+        [/\/api\/github\/reports/, 'Loading Saved Reports'],
+
+        [/\/api\/agents\/data\//, 'Processing Dataset'],
+        [/\/api\/agents\//, 'Processing AI Agent Request'],
+
+        [/\/api\/mcp/, 'Executing MCP Tool'],
+        [/\/api\/workflows/, 'Executing Workflow'],
+        [/\/api\/scheduler/, 'Processing Scheduled Task'],
+
+        [/\/api\/documents/, 'Processing Document'],
+        [/\/api\/knowledge-base/, 'Processing Knowledge Base'],
+
+        [/\/api\/search/, 'Searching Information'],
+        [/\/api\/chat/, 'Processing Conversation'],
+        [/\/api\/.*pdf/, 'Generating PDF Document']
+
+    ];
+
+    api = async function(url, opts = {}) {
+
+        const path = new URL(
+            url, window.location.href
+        ).pathname;
+
+        if (!path.startsWith('/api/')) {
+            return originalApi(url, opts);
+        }
+
+        const operation = operations.find(
+            item => item[0].test(path)
+        );
+
+        const titleText = operation
+            ? operation[1]
+            : 'Processing Request';
+
+        const panel = document.createElement('section');
+
+        panel.className = 'ai-processing-panel';
+        panel.setAttribute('role', 'status');
+
+        const title = document.createElement('strong');
+        title.textContent = titleText;
+
+        const status = document.createElement('p');
+        status.textContent = 'Sending request to server...';
+        status.setAttribute('aria-live', 'polite');
+
+        const elapsed = document.createElement('small');
+
+        const bar = document.createElement('div');
+        bar.className = 'ai-processing-bar';
+
+        panel.append(title, status, bar, elapsed);
+
+        const started = performance.now();
+
+        let visible = false;
+
+        const showTimer = setTimeout(() => {
+
+            visible = true;
+            document.body.append(panel);
+
+        }, 800);
+
+        const timer = setInterval(() => {
+
+            const seconds = Math.floor(
+                (performance.now() - started) / 1000
+            );
+
+            elapsed.textContent =
+                'Elapsed time: ' + seconds + ' seconds';
+
+            if (seconds >= 2) {
+                status.textContent =
+                    'Waiting for server response...';
+            }
+
+        }, 1000);
+
+        try {
+
+            const result = await originalApi(url, opts);
+
+            status.textContent = 'Request completed successfully.';
+
+            panel.classList.add('processing-complete');
+
+            return result;
+
+        } catch (error) {
+
+            status.textContent = 'Request failed: ' + error.message;
+
+            panel.classList.add('processing-error');
+
+            throw error;
+
+        } finally {
+
+            clearTimeout(showTimer);
+            clearInterval(timer);
+
+            bar.remove();
+
+            if (visible) {
+                setTimeout(() => panel.remove(), 3000);
+            }
+
+        }
+
+    };
+
+})();
+
+
+
+
+
+// GITHUB_REAL_SSE_FRONTEND_V1
+
+(() => {
+
+    const originalApi = api;
+
+    const operations = {
+        '/api/github/ai-analyze': {
+            title: 'Analyzing repository with AI',
+            status: 'gh-ai-status',
+            output: 'gh-ai-report'
+        },
+        '/api/github/ask': {
+            title: 'Generating repository answer',
+            status: 'gh-chat-status',
+            output: 'gh-chat-messages'
+        },
+        '/api/github/architecture': {
+            title: 'Generating project architecture',
+            status: 'gh-arch-status',
+            output: 'gh-arch-report'
+        }
+    };
+
+    function scrollTo(element) {
+
+        if (!element?.isConnected ||
+            !element.getClientRects().length) return;
+
+        element.scrollIntoView({
+            behavior: matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches ? 'auto' : 'smooth',
+            block: 'start'
+        });
+    }
+
+    api = async function(url, options = {}) {
+
+        const path = new URL(
+            url, location.href
+        ).pathname;
+
+        const operation = operations[path];
+
+        if (!operation ||
+            String(options.method || 'GET').toUpperCase() !== 'POST') {
+            return originalApi(url, options);
+        }
+
+        const anchor = document.getElementById(
+            operation.status
+        );
+
+        if (!anchor) {
+            return originalApi(url, options);
+        }
+
+        const progressId = crypto.randomUUID();
+
+        const panel = document.createElement('section');
+        panel.className = 'inline-live-progress';
+        panel.setAttribute('role', 'status');
+
+        const heading = document.createElement('div');
+        heading.className = 'inline-progress-heading';
+
+        const spinner = document.createElement('span');
+        spinner.className = 'inline-spinner';
+
+        const title = document.createElement('strong');
+        title.textContent = operation.title;
+
+        heading.append(spinner, title);
+
+        const status = document.createElement('p');
+        status.textContent = 'Connecting to server...';
+        status.setAttribute('aria-live', 'polite');
+
+        const steps = document.createElement('div');
+
+        const bar = document.createElement('div');
+        bar.className = 'ai-processing-bar';
+
+        const elapsed = document.createElement('small');
+        elapsed.textContent = 'Elapsed time: 0 seconds';
+
+        panel.append(
+            heading, status, steps, bar, elapsed
+        );
+
+        anchor.after(panel);
+
+        const started = performance.now();
+
+        const timer = setInterval(() => {
+            elapsed.textContent = 'Elapsed time: ' +
+                Math.floor(
+                    (performance.now() - started) / 1000
+                ) + ' seconds';
+        }, 1000);
+
+        scrollTo(panel);
+
+        let events = null;
+        let completed = false;
+        let previous = '';
+
+        try {
+
+            try {
+
+                events = new EventSource(
+                    '/api/progress/' + progressId
+                );
+
+                events.addEventListener('progress', event => {
+
+                    try {
+
+                        const data = JSON.parse(event.data);
+
+                        if (previous &&
+                            previous !== data.message) {
+
+                            const row = document.createElement('p');
+                            row.textContent = previous;
+                            steps.append(row);
+
+                            if (steps.children.length > 10) {
+                                steps.firstElementChild.remove();
+                            }
+                        }
+
+                        previous = data.message;
+                        status.textContent = data.message;
+
+                    } catch (error) {
+                        console.warn('Invalid progress event');
+                    }
+                });
+
+                events.onerror = () => {
+                    status.textContent =
+                        'Live updates unavailable. Waiting for result...';
+                };
+
+            } catch (error) {
+                status.textContent = 'Waiting for server response...';
+            }
+
+            const headers = new Headers(options.headers || {});
+            headers.set('X-Progress-ID', progressId);
+
+            const result = await originalApi(url, {
+                ...options,
+                headers: Object.fromEntries(headers.entries())
+            });
+
+            completed = true;
+
+            return result;
+
+        } finally {
+
+            events?.close();
+            clearInterval(timer);
+            panel.remove();
+
+            if (completed) {
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+
+                        let output = document.getElementById(
+                            operation.output
+                        );
+
+                        if (path === '/api/github/ask') {
+                            output = output?.querySelector(
+                                '.gh-chat-answer:last-of-type'
+                            ) || output;
+                        }
+
+                        scrollTo(output);
+                    });
+                });
+
+            } else {
+                requestAnimationFrame(() => scrollTo(anchor));
+            }
+        }
+
+    };
+
+})();
+

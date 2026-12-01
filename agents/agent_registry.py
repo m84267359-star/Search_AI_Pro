@@ -6,7 +6,7 @@ AGENTS = {
     'coding': {'name': 'Coding Agent', 'description': 'Explain, write and review code', 'enabled': True, 'tools': []},
     'document': {'name': 'Document Agent', 'description': 'Document intelligence', 'enabled': False, 'tools': ['RAG']},
     'data': {'name': 'Data Analyst Agent', 'description': 'CSV and Excel analysis', 'enabled': True, 'tools': ['Pandas', 'Plotly']},
-    'email': {'name': 'Email Agent', 'description': 'Draft and improve emails', 'enabled': True, 'tools': []},
+    'email': {'name': 'Email Agent', 'description': 'Generate, review and send emails with recipient history', 'enabled': True, 'tools': []},
     'automation': {'name': 'Automation Agent', 'description': 'Multi-step workflows', 'enabled': True, 'tools': []},
     'github': {'name': 'GitHub Agent', 'description': 'Repository intelligence', 'enabled': False, 'tools': ['GitHub']},
     'sql': {'name': 'SQL Agent', 'description': 'Generate and explain SQL queries', 'enabled': True, 'tools': []},
@@ -37,4 +37,7 @@ def get_agent(agent_id):
     if agent_id == 'automation':
         from .automation_agent import AutomationAgent
         return AutomationAgent()
+    if agent_id == 'email':
+        from .email_agent import EmailAgent
+        return EmailAgent()
     return BaseAgent(entry['name'], INSTRUCTIONS[agent_id])

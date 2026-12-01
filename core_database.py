@@ -127,6 +127,39 @@ def require_postgres_schema():
 
 
 
+
+        # GITHUB_HISTORY_SCHEMA_V1
+        history_table = 'github_repository_history'
+
+        if history_table not in names:
+            raise RuntimeError(
+                'Missing PostgreSQL table: ' + history_table
+            )
+
+        expected_columns = {
+            'id',
+            'user_id',
+            'repository_key',
+            'repository_name',
+            'repository_url',
+            'analyzed',
+            'created_at',
+            'updated_at'
+        }
+
+        actual_columns = {
+            c['name']
+            for c in inspector.get_columns(
+                history_table, schema='public'
+            )
+        }
+
+        if actual_columns != expected_columns:
+            raise RuntimeError(
+                'PostgreSQL columns differ: ' + history_table
+            )
+
+
 def self_test():
     import sqlite3
     from pathlib import Path

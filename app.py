@@ -122,6 +122,12 @@ def should_search(prompt, mode):
 
 
 app = Flask(__name__)
+
+# SHARED_LIVE_PROGRESS_V1
+from live_progress import register_progress_routes
+register_progress_routes(app)
+
+
 app.secret_key = os.getenv('FLASK_SECRET_KEY') or secrets.token_hex(32)
 app.config.update(MAX_CONTENT_LENGTH=12 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_SECURE=os.getenv('COOKIE_SECURE', 'false').lower() == 'true')
@@ -187,7 +193,7 @@ def payload():
 def csrf_required(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
-        if request.headers.get('X-CSRF-Token') != session.get('csrf'):
+        if not session.get('csrf') or request.headers.get('X-CSRF-Token') != session.get('csrf'):
             return fail('Invalid CSRF token. Refresh the page.', 403)
         return fn(*args, **kwargs)
     return wrapped
@@ -478,95 +484,175 @@ def rag_enabled():
     return os.getenv('RAG_ENABLED', 'true').lower() == 'true'
 
 
+
+# POSTGRES_RAG_INTEGRATION_V2
+
 def rag_reference(doc, question):
     fallback = doc['extracted_text'][:30000]
+
     if not rag_enabled():
         return fallback
+
     try:
-        import rag_engine as rag
-        import hashlib
-        uid, did = int(doc['user_id']), int(doc['id'])
-        fingerprint = hashlib.sha256(doc['extracted_text'].encode('utf-8')).hexdigest()
-        collection = rag.get_collection(uid)
-        existing = collection.get(where={'document_id': did}, include=['metadatas'])
-        if not existing['ids'] or any(m.get('fingerprint') != fingerprint for m in existing['metadatas']):
-            rag.index_document(uid, did, doc['name'], doc['extracted_text'])
-            existing = collection.get(where={'document_id': did}, include=['metadatas'])
-            collection.update(ids=existing['ids'], metadatas=[{**m, 'fingerprint': fingerprint} for m in existing['metadatas']])
+        import rag_postgres as rag
+
+        uid = int(doc['user_id'])
+        did = int(doc['id'])
+
+        kb_index(doc)
+
         hits = rag.search_documents(uid, question, did)
-        budget = max(100, min(1500, int(os.getenv('RAG_MAX_CONTEXT_TOKENS', '1500'))))
+
+        budget = max(
+            100,
+            min(1500, int(os.getenv(
+                'RAG_MAX_CONTEXT_TOKENS', '1500'
+            )))
+        )
+
         tokenizer = rag.get_model().tokenizer
         blocks = []
+
         for hit in hits:
             meta = hit['metadata']
-            block = f"[Document: {doc['name']}; chunk {meta['chunk']}]\n{hit['text']}"
-            tokens = tokenizer.encode(block, add_special_tokens=False)
+
+            block = (
+                f"[Document: {doc['name']}; "
+                f"chunk {meta['chunk']}]\n{hit['text']}"
+            )
+
+            tokens = tokenizer.encode(
+                block, add_special_tokens=False,
+                verbose=False
+            )
+
             if len(tokens) > budget:
                 break
+
             blocks.append(block)
             budget -= len(tokens)
+
         if blocks:
-            print('RAG retrieval successful:', len(blocks), 'chunks')
-            return '\n\n'.join(blocks) + '\n\nCite relevant document and chunk labels. If evidence is insufficient, say so.'
+            print(
+                'PostgreSQL RAG retrieval successful:',
+                len(blocks), 'chunks'
+            )
+
+            return '\n\n'.join(blocks) + (
+                '\n\nCite relevant document and chunk labels. '
+                'If evidence is insufficient, say so.'
+            )
+
     except Exception:
-        app.logger.exception('RAG retrieval failed; using original document context')
+        app.logger.exception(
+            'PostgreSQL RAG retrieval failed'
+        )
+
     return fallback
 
 
-# KNOWLEDGE_BASE_V1
 def kb_index(doc, force=False):
-    import rag_engine as rag
-    import hashlib
-    uid, did = int(doc['user_id']), int(doc['id'])
-    collection = rag.get_collection(uid)
-    fingerprint = hashlib.sha256(doc['extracted_text'].encode('utf-8')).hexdigest()
-    existing = collection.get(where={'document_id': did}, include=['metadatas'])
-    if force or not existing['ids'] or any(m.get('fingerprint') != fingerprint for m in existing['metadatas']):
-        rag.index_document(uid, did, doc['name'], doc['extracted_text'])
-        existing = collection.get(where={'document_id': did}, include=['metadatas'])
-        collection.update(ids=existing['ids'], metadatas=[{**m, 'fingerprint': fingerprint} for m in existing['metadatas']])
-    return len(existing['ids'])
+    import rag_postgres as rag
+
+    uid = int(doc['user_id'])
+    did = int(doc['id'])
+
+    status = rag.document_status(
+        uid, did, doc['extracted_text']
+    )
+
+    if force or not status['indexed']:
+        return rag.index_document(
+            uid, did,
+            doc['name'],
+            doc['extracted_text']
+        )
+
+    return status['chunks']
 
 
 def kb_all(question):
-    import rag_engine as rag
+    import rag_postgres as rag
+
     uid = int(current_user.id)
-    rows = db().execute('SELECT * FROM documents WHERE user_id=:p0', {'p0': uid}).fetchall()
+
+    rows = db().execute(
+        'SELECT * FROM documents WHERE user_id=:p0',
+        {'p0': uid}
+    ).fetchall()
+
     if not rows:
         return 'No uploaded documents are available.'
-    allowed = {int(row['id']): row['name'] for row in rows}
+
     for row in rows:
         kb_index(row)
-    collection = rag.get_collection(uid)
-    embedding = rag.get_model().encode(question, normalize_embeddings=True).tolist()
-    result = collection.query(query_embeddings=[embedding], where={'document_id': {'$in': list(allowed)}}, n_results=min(5, collection.count()), include=['documents','metadatas'])
+
+    hits = rag.search_all_documents(uid, question)
+
     tokenizer = rag.get_model().tokenizer
-    budget = max(100, min(1500, int(os.getenv('RAG_MAX_CONTEXT_TOKENS','1500'))))
+
+    budget = max(
+        100,
+        min(1500, int(os.getenv(
+            'RAG_MAX_CONTEXT_TOKENS', '1500'
+        )))
+    )
+
     blocks = []
-    for text, meta in zip(result['documents'][0], result['metadatas'][0]):
-        block = f"[Document: {allowed[int(meta['document_id'])]}; chunk {meta['chunk']}]\n{text}"
-        size = len(tokenizer.encode(block, add_special_tokens=False))
+
+    for hit in hits:
+        meta = hit['metadata']
+
+        block = (
+            f"[Document: {meta['name']}; "
+            f"chunk {meta['chunk']}]\n{hit['text']}"
+        )
+
+        size = len(tokenizer.encode(
+            block, add_special_tokens=False,
+            verbose=False
+        ))
+
         if size > budget:
             break
+
         blocks.append(block)
         budget -= size
-    return '\n\n'.join(blocks) or 'No relevant document context available.'
+
+    return '\n\n'.join(blocks) or (
+        'No relevant document context available.'
+    )
 
 
 @app.get('/api/knowledge-base')
 @login_required
 def kb_status():
-    import rag_engine as rag
-    import hashlib
+    import rag_postgres as rag
+
     uid = int(current_user.id)
-    rows = db().execute('SELECT id,name,extracted_text FROM documents WHERE user_id=:p0', {'p0': uid}).fetchall()
-    collection = rag.get_collection(uid)
+
+    rows = db().execute(
+        'SELECT id,name,extracted_text FROM documents '
+        'WHERE user_id=:p0',
+        {'p0': uid}
+    ).fetchall()
+
     result = []
+
     for row in rows:
-        found = collection.get(where={'document_id': int(row['id'])}, include=['metadatas'])
-        fingerprint = hashlib.sha256(row['extracted_text'].encode('utf-8')).hexdigest()
-        ready = bool(found['ids']) and all(m.get('fingerprint') == fingerprint for m in found['metadatas'])
-        result.append(dict(id=row['id'], name=row['name'], indexed=ready, chunks=len(found['ids']) if ready else 0))
+        status = rag.document_status(
+            uid,
+            int(row['id']),
+            row['extracted_text']
+        )
+
+        result.append(dict(
+            id=row['id'],
+            name=row['name'],
+            indexed=status['indexed'],
+            chunks=status['chunks']
+        ))
+
     return jsonify(result)
 
 
@@ -625,17 +711,15 @@ def upload_document():
     db().commit()
     if rag_enabled():
         try:
-            import rag_engine as rag
-            import hashlib
-            uid, did = int(current_user.id), int(cur.lastrowid)
+            import rag_postgres as rag
+            uid = int(current_user.id)
+            did = int(cur.lastrowid)
             count = rag.index_document(uid, did, name, text)
-            collection = rag.get_collection(uid)
-            existing = collection.get(where={'document_id': did}, include=['metadatas'])
-            fingerprint = hashlib.sha256(text.encode('utf-8')).hexdigest()
-            collection.update(ids=existing['ids'], metadatas=[{**m, 'fingerprint': fingerprint} for m in existing['metadatas']])
-            print('RAG indexed:', count, 'chunks')
+            print('PostgreSQL RAG indexed:', count, 'chunks')
         except Exception:
-            app.logger.exception('RAG indexing failed; document remains available')
+            app.logger.exception(
+                'RAG indexing failed; document remains available'
+            )
     return jsonify(id=cur.lastrowid, name=name, chars=len(text)), 201
 
 
@@ -653,12 +737,6 @@ def delete_document(doc_id):
     row = db().execute('SELECT * FROM documents WHERE id=:p0 AND user_id=:p1', {'p0': doc_id, 'p1': int(current_user.id)}).fetchone()
     if not row:
         abort(404)
-    try:
-        import rag_engine as rag
-        rag.delete_document(int(current_user.id), doc_id)
-    except Exception:
-        app.logger.exception('RAG deletion failed')
-        return fail('Could not remove document index. Please retry.', 503)
     db().execute('DELETE FROM documents WHERE id=:p0', {'p0': doc_id})
     db().commit()
     (UPLOADS / row['stored_name']).unlink(missing_ok=True)
@@ -1101,6 +1179,11 @@ from github_tools.repository_routes import github_bp
 limiter.limit("10 per minute")(github_bp)
 
 app.register_blueprint(github_bp)
+
+# GITHUB_POSTGRES_HISTORY_V1
+from github_tools.history_routes import register_github_history_routes
+register_github_history_routes(app, csrf_required)
+
 # GITHUB_CHAT_UI_V1
 _ask_endpoint = 'github_repository.repository_ask'
 app.view_functions[_ask_endpoint] = csrf_required(
@@ -1124,6 +1207,21 @@ if selected_engine() == 'sqlite':
             _usage_conn.execute('ALTER TABLE usage ADD COLUMN thinking_tokens INTEGER')
 
 register_agent_routes(app, limiter, csrf_required, db, price, stamp)
+
+# EMAIL_AGENT_ROUTES_V1
+from agents.email_routes import register_email_routes
+register_email_routes(app, limiter, csrf_required)
+
+# AGENT_HISTORY_ROUTES_V1
+from agents.history_routes import register_agent_history_routes
+register_agent_history_routes(app)
+
+# AGENT_DELIVERY_ROUTES_V1
+from agents.delivery_routes import register_delivery_routes
+register_delivery_routes(app, limiter, csrf_required)
+
+
+
 
 
 # MCP_DASHBOARD_V1
