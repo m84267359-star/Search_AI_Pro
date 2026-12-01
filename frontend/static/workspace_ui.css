@@ -3617,3 +3617,326 @@ body.dark ::-webkit-scrollbar-thumb {
     }
 }
 
+
+
+/* GLOBAL_UI_DESIGN_SYSTEM_V1 */
+
+:root {
+    --ui-title: 24px;
+    --ui-section: 18px;
+    --ui-card-title: 16px;
+    --ui-text: 14px;
+    --ui-small: 13px;
+    --ui-padding: 16px;
+    --ui-gap: 14px;
+    --ui-radius: 12px;
+}
+
+/* Sidebar and header */
+
+#workspace .sidebar .side-bottom > button,
+#workspace .sidebar #logout {
+    font-size: 14px;
+    font-weight: 550;
+}
+
+#workspace .sidebar #chat-history-toggle {
+    font-size: 15px;
+}
+
+#workspace .sidebar #new-chat {
+    font-size: 15px;
+}
+
+#workspace #page-title {
+    font-size: 16px;
+    font-weight: 650;
+}
+
+#workspace header small {
+    font-size: 12px;
+}
+
+#workspace header {
+    flex-shrink: 0;
+}
+
+/* All workspace pages */
+
+#workspace main > .page.panel {
+    font-size: var(--ui-text);
+    padding: 22px clamp(16px, 3vw, 40px);
+    min-height: 0;
+    scrollbar-width: thin;
+}
+
+#workspace .page.panel h2 {
+    font-size: var(--ui-title);
+    line-height: 1.3;
+    letter-spacing: -.5px;
+}
+
+#workspace .page.panel h3 {
+    font-size: var(--ui-section);
+    line-height: 1.4;
+}
+
+#workspace .page.panel p {
+    font-size: var(--ui-text);
+    line-height: 1.6;
+}
+
+#workspace .page.panel .hint {
+    font-size: var(--ui-small);
+}
+
+#workspace .page.panel button {
+    font-size: 13px;
+}
+
+#workspace .page.panel input:not([type="checkbox"]):not([type="radio"]),
+#workspace .page.panel select {
+    font-size: 14px;
+    padding: 9px 12px;
+    min-height: 40px;
+}
+
+#workspace .page.panel textarea {
+    font-size: 14px;
+    padding: 12px;
+}
+
+/* AI agents */
+
+#agents-page .agent-heading {
+    padding: 18px 20px;
+    border-radius: var(--ui-radius);
+}
+
+#agents-page .agents-grid {
+    gap: var(--ui-gap);
+}
+
+#agents-page .agent-card {
+    padding: var(--ui-padding);
+    border-radius: var(--ui-radius);
+    min-height: 0;
+    gap: 10px;
+}
+
+#agents-page .agent-card h3 {
+    font-size: var(--ui-card-title);
+}
+
+#agents-page .agent-card p {
+    font-size: 13px;
+}
+
+#agents-page .agent-card button {
+    min-height: 38px;
+    padding: 8px 12px;
+}
+
+#agents-page .agent-icon {
+    font-size: 22px;
+}
+
+#agents-page .agent-work {
+    padding: 18px;
+    border-radius: var(--ui-radius);
+}
+
+/* GitHub workspace */
+
+#github-page .gh-heading {
+    padding: 18px 20px;
+    border-radius: var(--ui-radius);
+}
+
+#github-page .gh-heading p {
+    font-size: 14px;
+}
+
+#github-page .gh-heading small {
+    font-size: 11px;
+}
+
+#github-page .gh-pane,
+#github-page .gh-stat {
+    padding: var(--ui-padding);
+    border-radius: var(--ui-radius);
+}
+
+#github-page .gh-toolbar {
+    gap: 10px;
+}
+
+#github-page .gh-toolbar button {
+    min-height: 40px;
+    padding: 9px 12px;
+}
+
+/* Usage and scheduler statistics */
+
+#usage-page .stats,
+#admin-page .stats,
+#scheduler-page .sched-grid {
+    gap: var(--ui-gap);
+}
+
+#usage-page .stat,
+#admin-page .stat,
+#scheduler-page .sched-stat {
+    padding: 16px;
+    border-radius: var(--ui-radius);
+    min-height: 108px;
+}
+
+#usage-page .stat b,
+#usage-page .stat strong,
+#admin-page .stat b,
+#scheduler-page .sched-stat b,
+#scheduler-page .sched-stat strong {
+    font-size: 26px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+#usage-page .stat span,
+#scheduler-page .sched-stat span {
+    font-size: 13px;
+}
+
+/* Scheduler and MCP tools */
+
+#scheduler-page #sched-form,
+#mcp-page #mcp-form {
+    padding: 18px;
+    border-radius: var(--ui-radius);
+}
+
+#mcp-page .mcp-grid {
+    gap: var(--ui-gap);
+}
+
+#mcp-page .mcp-card {
+    padding: var(--ui-padding);
+    border-radius: var(--ui-radius);
+}
+
+#mcp-page .mcp-card h3 {
+    font-size: var(--ui-card-title);
+}
+
+/* Settings and documents */
+
+#settings-page > label {
+    margin: 14px 0;
+}
+
+#settings-page hr,
+#documents-page hr {
+    margin: 22px 0;
+}
+
+/* Chat welcome screen */
+
+#chat-page .messages {
+    min-height: 0;
+    scrollbar-width: thin;
+}
+
+#chat-page .messages:has(> .empty) {
+    display: flex;
+    flex-direction: column;
+}
+
+#chat-page .empty {
+    margin: auto;
+    padding: 12px 0;
+    max-width: 680px;
+    width: 100%;
+}
+
+#chat-page .empty h1 {
+    font-size: clamp(22px, 2.3vw, 29px);
+}
+
+#chat-page .empty p {
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+#chat-page .sparkle {
+    width: 48px;
+    height: 48px;
+    font-size: 27px;
+    margin: 0 auto 14px;
+}
+
+#chat-page .suggestions {
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#chat-page .suggestions button {
+    padding: 12px 14px;
+    min-height: 78px;
+    border-radius: var(--ui-radius);
+}
+
+#chat-page .suggestions strong {
+    font-size: 14px;
+}
+
+#chat-page .composer {
+    padding-top: 8px;
+    padding-bottom: 12px;
+}
+
+#chat-page .compose-row textarea {
+    min-height: 48px;
+    font-size: 14px;
+}
+
+#chat-page .composer-tools {
+    padding-top: 8px;
+}
+
+/* Authentication */
+
+#auth .auth-card h1 {
+    font-size: 25px;
+}
+
+#auth .auth-card p {
+    font-size: 14px;
+}
+
+/* Responsive design */
+
+@media (max-width: 780px) {
+    #workspace main > .page.panel {
+        padding: 16px;
+    }
+
+    #workspace .page.panel h2 {
+        font-size: 22px;
+    }
+
+    #workspace .sidebar {
+        position: fixed;
+    }
+
+    #workspace #page-title {
+        font-size: 14px;
+    }
+
+    #chat-page .empty h1 {
+        font-size: 23px;
+    }
+
+    #chat-page .suggestions button {
+        min-height: 76px;
+    }
+}
