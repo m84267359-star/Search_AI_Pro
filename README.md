@@ -42,3 +42,11 @@ This is an **advanced educational starter**, not a production-audited service. U
 ```powershell
 python -m pytest -q
 ```
+
+## Organized source layout
+
+Runtime entry point remains `python app.py`. Database modules are in `database/`, AI routing in `core/`, and shared services in `services/`. Historical patch scripts are under `scripts/legacy/` and must not be rerun. Run maintained migration and diagnostic scripts from the project root using `python -m scripts.migrations.prepare_postgres_schema --self-test` or `python -m scripts.diagnostics.test_telegram_delivery --self-test`. Other diagnostics can contact live services or databases; inspect them before running.
+
+## Live progress SSE
+
+Progress delivery uses a thread condition, 15-second idle heartbeats, sequential event IDs, and Last-Event-ID replay. Login and user/request isolation are retained. Each request retains the latest 256 events for a 15-minute idle lifetime; the in-memory store is limited to 500 requests. This works in a single process only; use a shared event store before deploying multiple workers. Faster event delivery does not shorten external AI or API calls. Run `python -m pytest tests/test_live_progress.py -q` to test without external services.
