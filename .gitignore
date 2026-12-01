@@ -2,38 +2,39 @@
 .env
 .env.*
 !.env.example
-
 # Virtual environment
 .venv/
 venv/
-
 # Python cache
-__pycache__/
 *.pyc
-.pytest_cache/
-
 # Database
 *.db
 *.sqlite
 *.sqlite3
-
 # Backup files
-backups/
-app.before-*.py
-*.backup
-*-backup
-*.bak
-
 # ZIP files
 *.zip
-
 # User uploads
 uploads/
-
 # Editor settings
 .vscode/
 .idea/
-
 # Logs
 *.log
 vector_db/
+node_modules/
+# Historical source backups
+ui_backup_*/
+app.before-*.py
+app.before_*.py
+*.before_*.py
+*.bak
+*.backup
+*-backup
+backups/
+
+# Temporary files
+*.tmp
+__pycache__/
+.pytest_cache/
+.ruff_cache/
