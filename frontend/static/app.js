@@ -860,8 +860,8 @@ const source = code.textContent.trim()
     const logo = document.createElement('img');
 
     logo.src = '/static/images/search-ai-logo.png';
-    logo.alt = 'Search AI Pro';
-    logo.title = 'Search AI Pro';
+    logo.alt = 'Agentic Nexus';
+    logo.title = 'Agentic Nexus';
     logo.className = 'search-ai-brand-logo';
 
     header.prepend(logo);
@@ -2220,7 +2220,7 @@ el('target').onchange=fields;el('type').onchange=fields;el('cancel').onclick=res
  function clear(){cmd.textContent='';bot.textContent='';bot.removeAttribute('href');}
  function render(d){out.textContent=d.linked?(d.automatic_delivery?'Telegram linked. Scheduled report delivery enabled.':d.delivery_opt_in?'Telegram linked. Delivery disabled in server configuration.':'Telegram linked. Scheduled report delivery off.'):d.pending?'Send the linking command in your private bot chat, then click Verify.':'Telegram not linked.'; $('tg-link-start').hidden=d.linked;$('tg-link-verify').hidden=d.linked;$('tg-link-delete').hidden=!d.linked&&!d.pending;const delivery=$('tg-link-delivery');delivery.hidden=!d.linked;delivery.textContent=d.delivery_opt_in?'Disable scheduled reports':'Enable scheduled reports';delivery.dataset.enabled=d.delivery_opt_in?'true':'false';if(d.linked)clear();}
  async function action(path='',method='GET',body={}){if(busy||workspace.hidden)return;busy=true;const e=epoch;for(const b of root.querySelectorAll('button'))b.disabled=true;try{const d=await api('/api/telegram/link'+path,method==='GET'?{}:{method,body:JSON.stringify(body)});if(e!==epoch||workspace.hidden)return;if(path==='/start'){cmd.textContent=d.command;bot.textContent='Open @'+d.bot_username;bot.href='https://t.me/'+d.bot_username;render({linked:false,pending:true});}else if(method==='DELETE'){clear();render({linked:false,pending:false});}else render(d);}catch(err){if(e===epoch&&!workspace.hidden)out.textContent=err.message;}finally{if(e===epoch){busy=false;for(const b of root.querySelectorAll('button'))b.disabled=false;}}}
- $('tg-link-start').onclick=()=>action('/start','POST');$('tg-link-verify').onclick=()=>action('/verify','POST');$('tg-link-delete').onclick=()=>{if(confirm('Remove Telegram linking?'))action('','DELETE');};$('tg-link-refresh').onclick=()=>action();$('tg-link-delivery').onclick=()=>{const enabled=$('tg-link-delivery').dataset.enabled!=='true';if(!enabled||confirm('Send future scheduled task results to your linked Telegram chat? Results may contain private information and will leave Search AI Pro.'))action('/delivery','POST',{enabled});};
+ $('tg-link-start').onclick=()=>action('/start','POST');$('tg-link-verify').onclick=()=>action('/verify','POST');$('tg-link-delete').onclick=()=>{if(confirm('Remove Telegram linking?'))action('','DELETE');};$('tg-link-refresh').onclick=()=>action();$('tg-link-delivery').onclick=()=>{const enabled=$('tg-link-delivery').dataset.enabled!=='true';if(!enabled||confirm('Send future scheduled task results to your linked Telegram chat? Results may contain private information and will leave Agentic Nexus.'))action('/delivery','POST',{enabled});};
  $('notification-bell').addEventListener('click',()=>{if(!$('nt-panel').hidden)action();});
  new MutationObserver(()=>{epoch++;busy=false;clear();out.textContent='';for(const b of root.querySelectorAll('button'))b.disabled=false;}).observe(workspace,{attributes:true,attributeFilter:['hidden']});
 })();

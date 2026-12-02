@@ -120,7 +120,7 @@ def send_document(chat_id, filename, pdf_data):
                 f"https://api.telegram.org/bot{token}/sendDocument",
                 data={
                     "chat_id": chat_id,
-                    "caption": "Your Search AI Pro report"
+                    "caption": "Your Agentic Nexus report"
                 },
                 files={
                     "document": (

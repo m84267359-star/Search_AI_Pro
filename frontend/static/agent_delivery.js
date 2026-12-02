@@ -155,11 +155,11 @@ function showAgentDelivery(api, json, toast, result, prompt, agentId = "automati
 
         const draft = emailStep
             ? content
-            : "Subject: Search AI Pro Report\n\nEmail Body:\n" + content;
+            : "Subject: Agentic Nexus Report\n\nEmail Body:\n" + content;
 
         window.emailAgentUI?.draft(
             format === "pdf"
-                ? "Subject: Search AI Pro Report\n\nEmail Body:\n" +
+                ? "Subject: Agentic Nexus Report\n\nEmail Body:\n" +
                   String(result.answer || content)
                 : draft
         );

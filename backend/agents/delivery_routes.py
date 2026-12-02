@@ -133,7 +133,7 @@ def register_delivery_routes(app, limiter, csrf_required):
                 publish_progress("Generating PDF attachment")
 
                 filename, pdf_data = create_delivery_pdf(
-                    "Search AI Pro Report",
+                    "Agentic Nexus Report",
                     content
                 )
 

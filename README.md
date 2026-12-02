@@ -1,4 +1,4 @@
-# Search AI Pro
+# Agentic Nexus
 
 An advanced Flask learning/portfolio application with accounts, private chat history, live web search via OpenAI Responses API, streaming, citations, PDF/TXT/MD upload, browser speech input, PDF export, per-user settings, rate limiting, admin statistics and estimated token costs.
 

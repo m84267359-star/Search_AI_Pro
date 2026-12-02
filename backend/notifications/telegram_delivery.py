@@ -31,7 +31,7 @@ def set_preference(user_id, enabled, db_path=DB):
 
 
 def format_report(name, status, result):
-    text = f'Search AI Pro\nScheduled task: {str(name)[:200]}\nStatus: {status}'
+    text = f'Agentic Nexus\nScheduled task: {str(name)[:200]}\nStatus: {status}'
     if status == 'success':
         try:
             data = json.loads(result)

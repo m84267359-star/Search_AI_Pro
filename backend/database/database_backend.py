@@ -1,4 +1,4 @@
-"""Staged dual-database interface for Search AI Pro.
+"""Staged dual-database interface for Agentic Nexus.
 Not wired into app.py yet. SQL uses named binds (:name), not SQLite '?'.
 Dialect-specific SQL is explicit at the call site; no automatic SQL rewriting.
 """

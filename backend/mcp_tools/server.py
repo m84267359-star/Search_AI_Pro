@@ -2,12 +2,12 @@ from datetime import datetime
 import math
 from mcp.server.mcpserver import MCPServer
 
-server = MCPServer("Search AI Pro")
+server = MCPServer("Agentic Nexus")
 
 @server.tool()
 def get_project_info() -> dict:
     """Return basic application information."""
-    return {"name": "Search AI Pro", "framework": "Flask", "transport": "stdio"}
+    return {"name": "Agentic Nexus", "framework": "Flask", "transport": "stdio"}
 
 @server.tool()
 def get_current_datetime() -> str:

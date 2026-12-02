@@ -27,7 +27,7 @@ def create_delivery_pdf(title, content):
         raise ValueError("PDF exceeds the 10 MB application limit")
 
     filename = (
-        "Search_AI_Pro_"
+        "Agentic_Nexus_"
         + datetime.now().strftime("%Y%m%d_%H%M%S")
         + ".pdf"
     )

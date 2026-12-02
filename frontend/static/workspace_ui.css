@@ -1,4 +1,4 @@
-/* Search AI Pro: workspace design system */
+/* Agentic Nexus: workspace design system */
 body.dark{--bg:#10131c;--side:#151925;--panel:#1b2030;--line:#30374a;--text:#edf0f8;--muted:#aab4c8;--accent:#826bed;--hover:#262d41;--border:var(--line)}
 body.light{--bg:#f7f8fc;--side:#eef0f7;--panel:#fff;--line:#d9deea;--text:#202639;--muted:#59647a;--accent:#6350c8;--hover:#e6e5f5;--border:var(--line)}
 #workspace{height:100vh;height:100dvh}
@@ -4111,3 +4111,123 @@ body.dark ::-webkit-scrollbar-thumb {
     font-size: 14px;
     line-height: 1.6;
 }
+
+/* AGENTIC_NEXUS_BRAND_TYPOGRAPHY */
+
+#workspace .sidebar .brand {
+    font-style: italic !important;
+    font-weight: 400 !important;
+    font-size: 21px !important;
+    letter-spacing: 0.6px;
+    line-height: 1.3;
+}
+
+
+/* AGENTIC_NEXUS_LARGE_SIDEBAR_LOGO */
+
+#workspace .sidebar .brand {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 10px 0 !important;
+    margin-bottom: 15px !important;
+    height: auto !important;
+    min-height: 140px !important;
+}
+
+#workspace .sidebar .brand .brand-logo-v3 {
+    width: 150px !important;
+    height: 150px !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
+
+
+/* AGENTIC_NEXUS_COMPACT_LAYOUT_V2 */
+
+#workspace .sidebar {
+    padding: 12px 14px !important;
+    gap: 6px !important;
+}
+
+#workspace .sidebar .brand {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    height: 122px !important;
+    min-height: 122px !important;
+    padding: 0 !important;
+    margin: 0 0 8px 0 !important;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(128, 128, 160, 0.15);
+}
+
+#workspace .sidebar .brand .brand-logo-v3 {
+    width: 116px !important;
+    height: 116px !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
+
+#workspace .sidebar #new-chat {
+    min-height: 43px !important;
+    margin: 0 0 6px 0 !important;
+    flex-shrink: 0;
+}
+
+#workspace .sidebar .side-bottom {
+    gap: 5px !important;
+}
+
+#workspace .sidebar .side-bottom button {
+    min-height: 36px !important;
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+}
+
+#workspace .sidebar .side-label {
+    margin-top: 8px !important;
+    margin-bottom: 5px !important;
+}
+
+#workspace .sidebar #logout {
+    min-height: 40px !important;
+    flex-shrink: 0;
+}
+
+#workspace .sidebar ::-webkit-scrollbar {
+    width: 4px;
+}
+
+
+/* AGENTIC_NEXUS_AUTH_LOGO_V1 */
+
+#auth .auth-card .brand {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 0 14px 0 !important;
+    gap: 0 !important;
+}
+
+#auth .auth-card .brand .brand-logo-v3 {
+    width: 140px !important;
+    height: 140px !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
+
+#auth .auth-card #auth-title {
+    margin-top: 8px !important;
+}
+

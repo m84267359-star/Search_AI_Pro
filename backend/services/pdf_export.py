@@ -71,7 +71,7 @@ def generate_chat_pdf(title, messages):
 
         is_user = msg["role"] == "user"
 
-        role = "You" if is_user else "Search AI Pro"
+        role = "You" if is_user else "Agentic Nexus"
 
         if is_user:
             content = escape(msg["content"]).replace(
@@ -333,7 +333,7 @@ def generate_chat_pdf(title, messages):
     </head>
 
     <body>
-        <div class="brand"><img class="pdf-brand-logo" src="data:image/png;base64,{logo_data}" alt="">Search AI Pro</div>
+        <div class="brand"><img class="pdf-brand-logo" src="data:image/png;base64,{logo_data}" alt="">Agentic Nexus</div>
         <div class="subtitle">
             AI Conversation Report
         </div>
@@ -380,7 +380,7 @@ def generate_chat_pdf(title, messages):
                         text-align:center;
                         font-family:Arial;
                     ">
-                        Search AI Pro |
+                        Agentic Nexus |
                         Page <span class="pageNumber"></span>
                         of <span class="totalPages"></span>
                     </div>

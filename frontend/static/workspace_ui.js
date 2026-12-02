@@ -1,4 +1,4 @@
-// Search AI Pro workspace controls. No persistent browser storage.
+// Agentic Nexus workspace controls. No persistent browser storage.
 (function(){
  const workspace=document.getElementById('workspace');
  const side=workspace.querySelector('.sidebar');
