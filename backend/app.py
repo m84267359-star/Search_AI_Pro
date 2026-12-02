@@ -1239,7 +1239,7 @@ _mcp_private = {'database_usage_stats','database_chat_stats','database_agent_sta
 # Shared local workspace files are deliberately not exposed through this new HTTP API.
 _mcp_files = {'list_files','search_files','read_file','get_file_info'}
 async def _mcp_discover():
-    params = _McpParams(command=_mcp_sys.executable,args=[str(_mcp_server)],env={'MCP_AUTH_USER_ID':''})
+    params = _McpParams(command=_mcp_sys.executable,args=["-m", "mcp_tools.server"], cwd=str(_mcp_server.parents[1]),env={'MCP_AUTH_USER_ID':''})
     async with _mcp_async.timeout(30):
         async with _mcp_stdio(params) as (r,w):
             async with _McpSession(r,w) as session:
@@ -1253,6 +1253,7 @@ def mcp_dashboard_tools():
         names = _mcp_async.run(_mcp_discover()) & _mcp_allowed
         return jsonify(tools=[{'name':n,'permission':'Current user only' if n in _mcp_private else 'Local CLI only' if n in _mcp_files else 'Public repository only' if n.startswith('github_') else 'Read-only'} for n in sorted(names)], executable=sorted(names-_mcp_files))
     except Exception:
+        app.logger.exception("MCP discovery failed")
         return jsonify(error='MCP connection failed'),503
 @app.post('/api/mcp/run')
 @login_required

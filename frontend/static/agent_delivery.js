@@ -1,3 +1,61 @@
+
+// UNIVERSAL_EMAIL_DIALOG_V1
+
+function openUniversalEmailDialog(emailPanel, anchor) {
+    const existing = document.getElementById("universal-email-dialog");
+
+    if (existing) {
+        existing.close();
+    }
+
+    const dialog = document.createElement("dialog");
+    dialog.id = "universal-email-dialog";
+
+    const heading = document.createElement("div");
+    heading.className = "universal-email-header";
+
+    const title = document.createElement("strong");
+    title.textContent = "Email Delivery";
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Close";
+    close.setAttribute("aria-label", "Close email dialog");
+
+    heading.append(title, close);
+    dialog.append(heading);
+
+    document.getElementById("workspace").append(dialog);
+    dialog.append(emailPanel);
+
+    const observer = new MutationObserver(() => {
+        if (emailPanel.hidden ||
+            document.getElementById("workspace").hidden) {
+            if (dialog.open) dialog.close();
+        }
+    });
+
+    observer.observe(emailPanel, {
+        attributes: true,
+        attributeFilter: ["hidden"]
+    });
+
+    observer.observe(document.getElementById("workspace"), {
+        attributes: true,
+        attributeFilter: ["hidden"]
+    });
+
+    close.onclick = () => dialog.close();
+
+    dialog.addEventListener("close", () => {
+        observer.disconnect();
+        anchor.after(emailPanel);
+        dialog.remove();
+    }, {once: true});
+
+    dialog.showModal();
+}
+
 function showAgentDelivery(api, json, toast, result, prompt, agentId = "automation", outputRoot = null) {
 
     const root = outputRoot || document.getElementById("agent-answer");
@@ -78,15 +136,22 @@ function showAgentDelivery(api, json, toast, result, prompt, agentId = "automati
         if (!format || !panel.isConnected) return;
 
         version++;
-        form.replaceChildren();
-
         const emailPanel = document.getElementById("email-agent-panel");
+        const anchor = document.getElementById("agent-answer");
 
-        if (emailPanel && outputRoot) {
-            form.append(emailPanel);
+        if (!emailPanel || !anchor) {
+            toast("Email panel is unavailable. Refresh the page and try again.");
+            return;
         }
 
+        anchor.after(emailPanel);
+        form.replaceChildren();
+
         window.emailAgentUI?.open();
+
+        if (outputRoot) {
+            openUniversalEmailDialog(emailPanel, anchor);
+        }
 
         const draft = emailStep
             ? content

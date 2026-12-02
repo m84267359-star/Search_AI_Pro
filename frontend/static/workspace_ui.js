@@ -176,27 +176,62 @@
     searchBar.append(search, count);
     grid.before(searchBar);
 
+
     function applyFilter() {
 
         const query = search.value.trim().toLowerCase();
 
         const cards = grid.querySelectorAll(".mcp-tool-card");
 
+        const options = [...select.options];
+
+        const allowed = new Set(
+            options.map(option => option.value)
+        );
+
         let visible = 0;
+        let total = 0;
 
         for (const card of cards) {
 
-            card.hidden = !card.textContent
+            const name = card.querySelector("b")
+                ?.textContent.trim();
+
+            const executable = allowed.has(name);
+
+            const matches = card.textContent
                 .toLowerCase().includes(query);
+
+            card.hidden = !executable || !matches;
+
+            if (executable) total++;
 
             if (!card.hidden) visible++;
         }
 
-        count.textContent = cards.length
-            ? visible + " of " + cards.length + " tools"
+        for (const option of options) {
+
+            const matches = !query ||
+                option.textContent.toLowerCase().includes(query);
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+        }
+
+        if (select.selectedOptions[0]?.disabled) {
+
+            const first = options.find(
+                option => !option.disabled
+            );
+
+            select.value = first ? first.value : "";
+        }
+
+        count.textContent = total
+            ? visible + " of " + total + " tools"
             : "";
 
-        if (cards.length && !visible) {
+        if (total && !visible) {
             count.textContent = "No matching tools";
         }
     }
@@ -1998,3 +2033,127 @@
 
 })();
 
+
+// MODERN_UI_ICONS_V1
+
+(function () {
+    const icons = {
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        history: '<path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6 2.3L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        tools: '<path d="M14 6l4 4M5 19l9-9M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6"/>',
+        bot: '<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6"/>',
+        code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/>',
+        file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/>',
+        chart: '<path d="M4 3v17h17M8 15v-4M12 15V6M16 15v-6M20 15V4"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="5 3"/>',
+        logout: '<path d="M10 17l5-5-5-5M15 12H3M14 3h6v18h-6"/>',
+        mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
+        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'
+    };
+
+    function addIcon(button, name, label) {
+        if (!button || button.querySelector('.modern-ui-icon')) return;
+
+        const span = document.createElement('span');
+        span.className = 'modern-ui-icon';
+        span.setAttribute('aria-hidden', 'true');
+
+        span.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.7" ' +
+            'stroke-linecap="round" stroke-linejoin="round">' +
+            icons[name] + '</svg>';
+
+        if (label) {
+            button.setAttribute('aria-label', label);
+            button.replaceChildren(span);
+
+            const text = document.createElement('span');
+            text.textContent = label;
+            button.appendChild(text);
+        } else {
+            button.prepend(span);
+        }
+    }
+
+    function applyModernIcons() {
+        addIcon(
+            document.getElementById('new-chat'),
+            'plus',
+            'New chat'
+        );
+
+        const items = {
+            'Workflow Scheduler': 'clock',
+            'MCP Tools': 'tools',
+            'AI Agents': 'bot',
+            'GitHub Repository': 'code',
+            'Documents': 'file',
+            'Usage dashboard': 'chart',
+            'Settings': 'settings'
+        };
+
+        document.querySelectorAll(
+            '#workspace .sidebar .side-bottom > button'
+        ).forEach(button => {
+            const content = button.textContent.trim();
+
+            for (const [label, icon] of Object.entries(items)) {
+                if (content.toLowerCase().includes(label.toLowerCase())) {
+                    addIcon(button, icon, label);
+                    break;
+                }
+            }
+        });
+
+        addIcon(
+            document.getElementById('logout'),
+            'logout',
+            'Logout'
+        );
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyModernIcons);
+    } else {
+        applyModernIcons();
+    }
+
+    window.addEventListener('load', applyModernIcons);
+})();
+
+
+// MCP_AUTO_RESULT_RESET_V1
+
+(function () {
+    const page = document.getElementById("mcp-page");
+    const result = document.getElementById("mcp-result");
+
+    if (!page || !result) return;
+
+    function clearResult() {
+        result.textContent = "";
+    }
+
+    const observer = new MutationObserver(() => {
+        clearResult();
+    });
+
+    observer.observe(page, {
+        attributes: true,
+        attributeFilter: ["hidden"]
+    });
+
+    const resultObserver = new MutationObserver(() => {
+        if (page.hidden && result.textContent) {
+            clearResult();
+        }
+    });
+
+    resultObserver.observe(result, {
+        childList: true,
+        subtree: true,
+        characterData: true
+    });
+})();

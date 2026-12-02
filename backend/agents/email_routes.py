@@ -372,6 +372,16 @@ def register_email_routes(app, limiter, csrf_required):
                 type(exc).__name__
             )
 
+            import traceback
+
+            for frame in traceback.extract_tb(exc.__traceback__):
+                current_app.logger.error(
+                    "Error location: %s:%s in %s",
+                    frame.filename,
+                    frame.lineno,
+                    frame.name
+                )
+
             if hasattr(exc, "resp"):
                 current_app.logger.error(
                     "Gmail HTTP status: %s",

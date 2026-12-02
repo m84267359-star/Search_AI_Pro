@@ -3940,3 +3940,174 @@ body.dark ::-webkit-scrollbar-thumb {
         min-height: 76px;
     }
 }
+
+
+/* SIDEBAR_ICON_SIZE_FIX */
+
+#workspace .sidebar .modern-ui-icon {
+    display: inline-flex !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    flex: 0 0 18px !important;
+    align-items: center;
+    justify-content: center;
+}
+
+#workspace .sidebar .modern-ui-icon svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    max-width: 18px !important;
+    max-height: 18px !important;
+}
+
+#workspace .sidebar #new-chat {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+}
+
+#workspace .sidebar #logout {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    height: 43px !important;
+    min-height: 43px !important;
+}
+
+#workspace .sidebar .side-bottom > button:not([hidden]) {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 37px;
+}
+
+
+/* DELIVERY_PANEL_COMPACT_FIX_V1 */
+
+#workspace .agent-delivery-panel {
+    white-space: normal !important;
+    display: block;
+    padding: 16px !important;
+    margin: 16px 0;
+    min-height: 0 !important;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#workspace .agent-delivery-panel > h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+#workspace .agent-delivery-panel > p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 12px;
+}
+
+#workspace .agent-delivery-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 0;
+    white-space: normal !important;
+}
+
+#workspace .agent-delivery-buttons > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: normal !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 9px 14px !important;
+    font-size: 13px;
+    line-height: 1.4;
+    flex: 0 0 auto;
+    border-radius: 8px;
+}
+
+#workspace .agent-delivery-panel
+[data-role="delivery-form"]:empty {
+    display: none;
+}
+
+#workspace .agent-delivery-panel textarea {
+    white-space: pre-wrap;
+    width: 100%;
+}
+
+
+/* UNIVERSAL_EMAIL_DIALOG_STYLE_V1 */
+
+#universal-email-dialog {
+    width: min(800px, 94vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px #0005;
+    white-space: normal;
+}
+
+#universal-email-dialog::backdrop {
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(3px);
+}
+
+.universal-email-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.universal-email-header strong {
+    font-size: 18px;
+}
+
+.universal-email-header button {
+    font-size: 13px;
+    padding: 8px 14px;
+}
+
+#universal-email-dialog #email-agent-panel {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+#universal-email-dialog input:not([type="checkbox"]),
+#universal-email-dialog textarea,
+#universal-email-dialog select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#universal-email-dialog textarea {
+    min-height: 140px;
+    font-size: 14px;
+    line-height: 1.6;
+}
