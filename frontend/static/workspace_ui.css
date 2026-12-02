@@ -4112,122 +4112,2021 @@ body.dark ::-webkit-scrollbar-thumb {
     line-height: 1.6;
 }
 
-/* AGENTIC_NEXUS_BRAND_TYPOGRAPHY */
 
-#workspace .sidebar .brand {
-    font-style: italic !important;
-    font-weight: 400 !important;
-    font-size: 21px !important;
-    letter-spacing: 0.6px;
-    line-height: 1.3;
+/* AGENTIC_NEXUS_PREMIUM_UI_V1 */
+
+/* Design tokens */
+
+body.dark {
+    --bg: #10131c;
+    --side: #141824;
+    --panel: #1a1f2e;
+    --line: #2d3447;
+    --text: #f1f5f9;
+    --muted: #aab4c8;
+    --accent: #8268e8;
+    --hover: #252b3e;
 }
 
-
-/* AGENTIC_NEXUS_LARGE_SIDEBAR_LOGO */
-
-#workspace .sidebar .brand {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    padding: 10px 0 !important;
-    margin-bottom: 15px !important;
-    height: auto !important;
-    min-height: 140px !important;
+body.light {
+    --bg: #f7f8fc;
+    --side: #eef0f7;
+    --panel: #ffffff;
+    --line: #dce1eb;
+    --text: #202639;
+    --muted: #59647a;
+    --accent: #6350c8;
+    --hover: #e9e6f8;
 }
 
-#workspace .sidebar .brand .brand-logo-v3 {
-    width: 150px !important;
-    height: 150px !important;
-    max-width: 100% !important;
-    max-height: none !important;
-    object-fit: contain !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
+:root {
+    --ui-radius: 12px;
+    --ui-gap: 14px;
+    --ui-padding: 16px;
 }
 
-
-/* AGENTIC_NEXUS_COMPACT_LAYOUT_V2 */
+/* Sidebar */
 
 #workspace .sidebar {
-    padding: 12px 14px !important;
-    gap: 6px !important;
+    width: 254px;
+    padding: 10px 12px 12px !important;
+    gap: 8px;
 }
 
 #workspace .sidebar .brand {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    height: 122px !important;
-    min-height: 122px !important;
-    padding: 0 !important;
-    margin: 0 0 8px 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    height: 100px;
     flex-shrink: 0;
-    border-bottom: 1px solid rgba(128, 128, 160, 0.15);
+    padding: 0;
+    margin: 0 0 4px;
+    border-bottom: 1px solid var(--line);
 }
 
 #workspace .sidebar .brand .brand-logo-v3 {
-    width: 116px !important;
-    height: 116px !important;
-    object-fit: contain !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 0;
+    margin: 0;
 }
 
 #workspace .sidebar #new-chat {
-    min-height: 43px !important;
-    margin: 0 0 6px 0 !important;
-    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#workspace #chat-history-toggle {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 12px;
+    min-height: 40px;
+    border-radius: 10px;
 }
 
 #workspace .sidebar .side-bottom {
-    gap: 5px !important;
+    gap: 4px;
+    padding: 5px 0;
 }
 
-#workspace .sidebar .side-bottom button {
-    min-height: 36px !important;
-    padding: 7px 12px !important;
-    font-size: 13px !important;
+#workspace .sidebar .side-bottom > button {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-weight: 500;
+    font-size: 13px;
+    min-height: 38px;
+    padding: 8px 12px;
+}
+
+#workspace .sidebar .side-bottom > button:not(:disabled):hover {
+    background: var(--hover);
+    border-color: var(--line);
+    transform: none;
+}
+
+#workspace .sidebar .side-bottom > button.workspace-active {
+    background: rgba(130, 104, 232, .13);
+    border-color: rgba(130, 104, 232, .35);
+    box-shadow: inset 3px 0 var(--accent);
 }
 
 #workspace .sidebar .side-label {
-    margin-top: 8px !important;
-    margin-bottom: 5px !important;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 650;
+    margin: 6px 0;
 }
 
-#workspace .sidebar #logout {
-    min-height: 40px !important;
-    flex-shrink: 0;
+#workspace .sidebar-scroll-area {
+    gap: 8px;
 }
 
-#workspace .sidebar ::-webkit-scrollbar {
-    width: 4px;
+#workspace .sidebar-fixed-footer {
+    padding-top: 8px;
 }
 
+/* Header */
 
-/* AGENTIC_NEXUS_AUTH_LOGO_V1 */
+#workspace header {
+    height: 60px;
+    gap: 10px;
+    padding: 0 18px;
+    background: var(--side);
+}
+
+#workspace #page-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#workspace header small {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+#workspace header button {
+    border-radius: 10px;
+}
+
+#workspace #user-email {
+    font-size: 11px;
+    border-radius: 8px;
+}
+
+/* Welcome screen */
+
+#chat-page {
+    background: radial-gradient(
+        ellipse at 50% 0%,
+        rgba(130,104,232,.07),
+        transparent 65%
+    );
+}
+
+#chat-page .empty {
+    width: 100%;
+    max-width: 660px;
+    margin: auto;
+    padding: 16px 0;
+}
+
+#chat-page .empty h1 {
+    font-size: clamp(22px, 2.5vw, 28px);
+    font-weight: 650;
+    letter-spacing: -.7px;
+    margin-bottom: 10px;
+}
+
+#chat-page .empty p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#chat-page .sparkle {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    background: rgba(130,104,232,.10);
+    border-color: rgba(130,104,232,.25);
+}
+
+/* Feature cards */
+
+#chat-page .suggestions {
+    max-width: 640px;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+#chat-page .suggestions button {
+    min-height: 96px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--panel);
+    transition: background .18s, border-color .18s,
+                box-shadow .18s;
+}
+
+#chat-page .suggestions button:hover {
+    background: var(--hover);
+    border-color: var(--accent);
+    box-shadow: 0 4px 18px rgba(130,104,232,.08);
+}
+
+#chat-page .suggestions strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#chat-page .suggestions small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#chat-page .suggestion-icon {
+    font-size: 22px;
+    color: var(--accent);
+}
+
+/* Chat composer */
+
+#chat-page .composer {
+    max-width: 880px;
+    padding: 8px 20px 12px;
+}
+
+#chat-page .composer-tools {
+    border-radius: 16px 16px 0 0;
+    padding: 10px 12px 4px;
+    gap: 7px;
+}
+
+#chat-page .composer-tools select,
+#chat-page .composer-tools button {
+    font-size: 12px;
+    min-height: 32px;
+    border-radius: 8px;
+}
+
+#chat-page .compose-row {
+    padding: 8px 12px 12px;
+    border-radius: 0 0 16px 16px;
+}
+
+#chat-page .compose-row textarea {
+    font-size: 14px;
+    min-height: 54px;
+    line-height: 1.6;
+}
+
+#chat-page #send,
+#chat-page #voice {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+}
+
+#chat-page #send:not(:disabled):hover {
+    background: #7056d8;
+}
+
+#chat-page .composer small {
+    font-size: 11px;
+    margin-top: 9px;
+}
+
+/* Authentication logo */
 
 #auth .auth-card .brand {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-    margin: 0 0 14px 0 !important;
-    gap: 0 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0 0 14px;
 }
 
 #auth .auth-card .brand .brand-logo-v3 {
-    width: 140px !important;
-    height: 140px !important;
-    max-width: 100% !important;
-    max-height: none !important;
-    object-fit: contain !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
+    width: 140px;
+    height: 140px;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    margin: 0;
 }
 
 #auth .auth-card #auth-title {
-    margin-top: 8px !important;
+    margin-top: 8px;
 }
 
+/* Responsive layout */
+
+@media (min-width: 781px) {
+    #workspace.ui-sidebar-collapsed .sidebar {
+        width: 0;
+        padding: 0 !important;
+        border: 0;
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 780px) {
+    #workspace .sidebar {
+        width: min(270px, 85vw);
+        position: fixed;
+    }
+
+    #workspace header {
+        height: 56px;
+        padding: 0 10px;
+        gap: 6px;
+    }
+
+    #chat-page .composer {
+        padding: 8px 10px 10px;
+    }
+
+    #chat-page .suggestions button {
+        min-height: 82px;
+        padding: 12px;
+    }
+
+    #chat-page .empty h1 {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 420px) {
+    #chat-page .suggestions {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #chat-page .suggestions button {
+        transition: none;
+    }
+}
+
+
+/* AGENTIC_NEXUS_SIDEBAR_HOVER_ANIMATION */
+
+#workspace .sidebar .side-bottom > button,
+#workspace #chat-history-toggle,
+#workspace .sidebar #logout,
+#workspace .sidebar #new-chat {
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Hover animation */
+
+#workspace .sidebar .side-bottom > button:not(:disabled):hover,
+#workspace #chat-history-toggle:not(:disabled):hover {
+    transform: translateX(4px);
+    background: var(--hover);
+    border-color: var(--accent);
+    box-shadow: 0 3px 12px rgba(130, 104, 232, 0.12);
+}
+
+/* New chat animation */
+
+#workspace .sidebar #new-chat:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(130, 104, 232, 0.25);
+}
+
+/* Logout animation */
+
+#workspace .sidebar #logout:not(:disabled):hover {
+    transform: translateX(4px);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* Click animation */
+
+#workspace .sidebar button:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    #workspace .sidebar button {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* AGENTIC_NEXUS_PREMIUM_AGENTS_V1 */
+
+#workspace #agents-page {
+    padding: 24px clamp(16px, 3vw, 44px);
+}
+
+/* Page heading */
+
+#agents-page .agent-heading {
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: linear-gradient(
+        120deg,
+        rgba(130,104,232,.09),
+        var(--panel)
+    );
+    border: 1px solid var(--line);
+    margin-bottom: 20px;
+}
+
+#agents-page .agent-heading::before {
+    content: "INTELLIGENT WORKSPACE";
+    display: block;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    margin-bottom: 12px;
+}
+
+#agents-page .agent-heading h2 {
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -.6px;
+}
+
+#agents-page .agent-heading p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* Search and filter */
+
+#agents-page .agents-filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin: 18px 0;
+}
+
+#agents-page #agents-search {
+    flex: 1 1 200px;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 9px;
+    background: var(--bg);
+}
+
+#agents-page #agents-availability-filter {
+    min-height: 42px;
+    border-radius: 9px;
+    background: var(--bg);
+}
+
+#agents-page .agents-filter-count {
+    font-size: 12px;
+    padding: 0 8px;
+}
+
+/* Agent grid */
+
+#agents-page .agents-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+/* Agent cards */
+
+#agents-page .agent-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    transition:
+        transform .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease;
+}
+
+#agents-page .agent-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgba(130,104,232,.13);
+}
+
+#agents-page .agent-card .agent-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(130,104,232,.13);
+    color: var(--accent);
+    font-size: 24px;
+    transition: transform .22s ease;
+}
+
+#agents-page .agent-card:hover .agent-icon {
+    transform: scale(1.08);
+}
+
+#agents-page .agent-card h3 {
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.4;
+    margin: 0;
+}
+
+#agents-page .agent-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+    flex: 1;
+    min-height: 42px;
+    margin: 0;
+}
+
+/* Availability badges */
+
+#agents-page .agent-card .agent-ready {
+    font-size: 11px;
+    padding: 5px 10px;
+    border: 1px solid rgba(34,197,94,.2);
+    border-radius: 20px;
+    background: rgba(34,197,94,.08);
+}
+
+#agents-page .agent-card .hint {
+    font-size: 11px;
+    border-radius: 20px;
+    padding: 5px 10px;
+}
+
+/* Agent action buttons */
+
+#agents-page .agent-card button {
+    min-height: 40px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+        transform .18s ease,
+        background .18s ease,
+        box-shadow .18s ease,
+        border-color .18s ease;
+}
+
+#agents-page .agent-card button:not(:disabled):hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(130,104,232,.12);
+}
+
+#agents-page .agent-card button:not(:disabled):active {
+    transform: scale(.97);
+}
+
+#agents-page .agent-card button[data-enabled="true"]:not([data-agent-history]):not(:disabled):hover {
+    background: #7056d8;
+    color: white;
+}
+
+/* Agent execution workspace */
+
+#agents-page .agent-work {
+    padding: clamp(16px, 3vw, 26px);
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+
+#agents-page #agent-name {
+    font-size: 22px;
+    font-weight: 650;
+}
+
+#agents-page #agent-prompt {
+    min-height: 135px;
+    border-radius: 12px;
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+#agents-page .agent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#agents-page .agent-actions button {
+    min-height: 40px;
+    border-radius: 9px;
+}
+
+/* Generated response */
+
+#agents-page #agent-answer:not(:empty) {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(14px, 3vw, 24px);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+#agents-page .agent-history-actions button {
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+    #workspace #agents-page {
+        padding: 14px;
+    }
+
+    #agents-page .agents-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #agents-page .agent-heading {
+        padding: 18px;
+    }
+
+    #agents-page .agents-filter-bar {
+        align-items: stretch;
+    }
+
+    #agents-page #agents-availability-filter {
+        width: 100%;
+    }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    #agents-page .agent-card,
+    #agents-page .agent-card .agent-icon,
+    #agents-page button {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* NEXUS_AGENT_HISTORY_ICON_CSS_V1 */
+
+#agents-page .agent-card-button-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    margin-top: auto;
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]) {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 8px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    transition:
+        transform .2s ease,
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] svg {
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history]:not(:disabled):hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--hover);
+    transform: translateY(-2px);
+}
+
+#agents-page .agent-card-button-row
+button:not(:disabled):active {
+    transform: scale(.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #agents-page .agent-card-button-row button {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* NEXUS_COMPACT_AGENT_CARDS_V1 */
+
+#agents-page .agents-grid {
+    gap: 14px;
+    align-items: stretch;
+}
+
+#agents-page .agent-card {
+    position: relative;
+    padding: 16px;
+    gap: 10px;
+    min-height: 0;
+    height: auto;
+    border-radius: 14px;
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+#agents-page .agent-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+}
+
+#agents-page .agent-card .agent-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    margin-bottom: 2px;
+}
+
+#agents-page .agent-card .agent-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+#agents-page .agent-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 2px 0 0;
+    line-height: 1.4;
+}
+
+#agents-page .agent-card p {
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 0;
+    margin: 0 0 6px;
+    flex: 1;
+}
+
+#agents-page .agent-card > .agent-ready,
+#agents-page .agent-card > .hint {
+    position: absolute;
+    top: 21px;
+    right: 14px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 4px 8px;
+    margin: 0;
+    min-height: 0;
+    max-width: calc(100% - 76px);
+}
+
+#agents-page .agent-card-button-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: auto;
+}
+
+#agents-page .agent-card-button-row button {
+    margin: 0;
+    min-height: 38px;
+    height: 38px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]) {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-weight: 600;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px;
+    padding: 7px;
+    color: var(--text);
+    background: var(--hover);
+    border: 1px solid var(--line);
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] svg {
+    width: 18px;
+    height: 18px;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history]:not(:disabled):hover {
+    background: rgba(130,104,232,.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+}
+
+#agents-page .agent-card-button-row
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #agents-page .agent-card,
+    #agents-page .agent-card button {
+        transform: none !important;
+        transition: none !important;
+    }
+}
+
+/* NEXUS_SIDEBAR_FINAL_REFINEMENT_V1 */
+
+#workspace .sidebar {
+    width: 248px;
+    padding: 10px 12px !important;
+    gap: 7px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Compact logo section */
+
+#workspace .sidebar .brand {
+    height: 90px;
+    min-height: 90px;
+    margin: 0 0 5px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+#workspace .sidebar .brand .brand-logo-v3 {
+    width: 86px;
+    height: 86px;
+    margin: 0;
+    object-fit: contain;
+}
+
+/* Remove unnecessary mouse focus outline */
+
+#workspace .sidebar .brand:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+#workspace .sidebar .brand:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* New chat */
+
+#workspace .sidebar #new-chat {
+    min-height: 40px;
+    height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+/* Chat history */
+
+#workspace #chat-history-toggle {
+    min-height: 38px;
+    height: 38px;
+    padding: 8px 12px;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+/* Workspace menu */
+
+#workspace .sidebar-scroll-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+#workspace .sidebar .side-label {
+    font-size: 10px;
+    padding: 5px 8px;
+    margin: 5px 0;
+    letter-spacing: 1.3px;
+}
+
+#workspace .sidebar .side-bottom {
+    display: grid;
+    gap: 3px;
+    padding: 4px 5px 4px 0;
+    flex-shrink: 0;
+    border: 0;
+}
+
+#workspace .sidebar .side-bottom > button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 35px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: 8px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/* Menu icons */
+
+#workspace .sidebar .modern-ui-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+}
+
+#workspace .sidebar .modern-ui-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* Hover animations */
+
+#workspace .sidebar .side-bottom > button:not(:disabled):hover {
+    transform: translateX(3px);
+    background: var(--hover);
+    border-color: var(--accent);
+}
+
+#workspace .sidebar .side-bottom > button.workspace-active {
+    background: rgba(130,104,232,.13);
+    border-color: rgba(130,104,232,.35);
+    box-shadow: inset 3px 0 var(--accent);
+}
+
+/* Fixed logout footer */
+
+#workspace .sidebar-fixed-footer {
+    flex-shrink: 0;
+    padding: 8px 4px 0 0;
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+}
+
+#workspace .sidebar #logout {
+    width: 100%;
+    min-height: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 9px;
+}
+
+#workspace .sidebar #logout:not(:disabled):hover {
+    color: #ef4444;
+    border-color: #ef4444;
+    transform: translateX(3px);
+}
+
+/* Preserve collapsed sidebar */
+
+@media (min-width: 781px) {
+    #workspace.ui-sidebar-collapsed .sidebar {
+        width: 0;
+        padding: 0 !important;
+        border: 0;
+        visibility: hidden;
+    }
+}
+
+/* Mobile sidebar */
+
+@media (max-width: 780px) {
+    #workspace .sidebar {
+        width: min(248px, 85vw);
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    #workspace .sidebar button {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+
+/* TOP_BUTTONS_COMPACT_FIX_V1 */
+
+#workspace .sidebar #new-chat {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+}
+
+#workspace #chat-history-toggle {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    border-radius: 10px !important;
+}
+
+/* NEXUS_AGENT_FINAL_COMPACT_V1 */
+
+#workspace #agents-page {
+    padding: 18px clamp(14px, 2vw, 30px);
+}
+
+#agents-page .agent-heading {
+    padding: 14px 20px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+}
+
+#agents-page .agent-heading::before {
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+#agents-page .agent-heading h2 {
+    font-size: 24px;
+    margin: 4px 0;
+}
+
+#agents-page .agent-heading p {
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+#agents-page .agents-filter-bar {
+    padding: 8px 12px;
+    margin: 12px 0;
+    gap: 8px;
+}
+
+#agents-page #agents-search,
+#agents-page #agents-availability-filter {
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+#agents-page .agents-grid {
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+#agents-page .agent-card {
+    padding: 14px;
+    gap: 8px;
+    min-height: 0;
+    border-radius: 13px;
+}
+
+#agents-page .agent-card .agent-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+}
+
+#agents-page .agent-card .agent-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+#agents-page .agent-card h3 {
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+#agents-page .agent-card p {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+}
+
+#agents-page .agent-card > .agent-ready,
+#agents-page .agent-card > .hint {
+    top: 17px;
+    right: 12px;
+    font-size: 10px;
+}
+
+#agents-page .agent-card-button-row {
+    gap: 7px;
+}
+
+#agents-page .agent-card-button-row button {
+    min-height: 36px;
+    height: 36px;
+    font-size: 12px;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+}
+
+@media (max-width: 600px) {
+    #agents-page .agents-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #workspace #agents-page {
+        padding: 12px;
+    }
+}
+
+/* NEXUS_HISTORY_TEXT_BUTTON_V1 */
+
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 82px;
+    height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#agents-page .agent-history-label {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] svg {
+    width: 16px;
+    height: 16px;
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]) {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 8px;
+}
+
+#agents-page .agent-card-button-row {
+    flex-wrap: wrap;
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]) svg {
+    display: none;
+}
+
+/* NEXUS_VERTICAL_AGENT_BUTTONS_V1 */
+
+#agents-page .agent-card-button-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    margin-top: auto;
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]),
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    padding: 7px 12px;
+    margin: 0;
+    border-radius: 9px;
+    font-size: 12px;
+    gap: 8px;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+    font-weight: 500;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history] svg {
+    width: 16px;
+    height: 16px;
+}
+
+#agents-page .agent-card-button-row
+button[data-agent-history]:not(:disabled):hover {
+    background: var(--hover);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]) svg {
+    display: none;
+}
+
+#agents-page .agent-history-label {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* NEXUS_SIDEBAR_BUTTON_BALANCE_V1 */
+
+#workspace .sidebar #new-chat,
+#workspace .sidebar #chat-history-toggle,
+#workspace .sidebar #logout {
+    height: 35px !important;
+    min-height: 35px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
+    flex-shrink: 0;
+}
+
+#workspace .sidebar #new-chat {
+    font-weight: 600;
+}
+
+#workspace .sidebar #chat-history-toggle,
+#workspace .sidebar #logout {
+    font-weight: 500;
+}
+
+/* NEXUS_COMPACT_SCHEDULER_V1 */
+
+/* Page spacing */
+
+#workspace #scheduler-page {
+    padding: 20px clamp(16px, 3vw, 40px);
+}
+
+#scheduler-page > h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+#scheduler-page > .hint {
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+/* Refresh button */
+
+#scheduler-page #sched-refresh {
+    top: 20px;
+    right: clamp(16px, 3vw, 40px);
+    min-height: 36px;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 9px;
+}
+
+/* Scheduler status */
+
+#scheduler-page #sched-status:not(:empty) {
+    padding: 10px 14px;
+    font-size: 13px;
+    border-radius: 9px;
+    margin: 12px 0;
+}
+
+/* Statistics cards */
+
+#scheduler-page #sched-stats {
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#scheduler-page #sched-stats > div {
+    padding: 15px;
+    min-height: 90px;
+    border-radius: 12px;
+}
+
+#scheduler-page .sched-stat-label {
+    font-size: 12px;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+#scheduler-page .sched-stat-label svg {
+    width: 20px;
+    height: 20px;
+}
+
+#scheduler-page .sched-stat-value {
+    font-size: 28px;
+    line-height: 1.3;
+}
+
+/* Task creation form */
+
+#scheduler-page #sched-form {
+    padding: 18px;
+    gap: 14px;
+    margin: 18px 0;
+    border-radius: 14px;
+}
+
+#scheduler-page #sched-form h3 {
+    font-size: 18px;
+    margin: 0 0 4px;
+}
+
+#scheduler-page #sched-form label {
+    font-size: 13px;
+    gap: 6px;
+}
+
+#scheduler-page #sched-form input,
+#scheduler-page #sched-form select {
+    min-height: 38px;
+    padding: 9px 12px;
+    font-size: 13px;
+    border-radius: 9px;
+}
+
+/* Prompt and JSON arguments */
+
+#scheduler-page #sched-form textarea {
+    min-height: 100px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    border-radius: 9px;
+    resize: vertical;
+}
+
+#scheduler-page #sched-prompt {
+    height: 105px;
+}
+
+#scheduler-page #sched-args {
+    height: 100px;
+}
+
+/* Form buttons */
+
+#scheduler-page #sched-save,
+#scheduler-page #sched-cancel {
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 9px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    #workspace #scheduler-page {
+        padding: 14px;
+    }
+
+    #scheduler-page #sched-form {
+        grid-template-columns: 1fr;
+        padding: 14px;
+    }
+
+    #scheduler-page #sched-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #scheduler-page #sched-refresh {
+        position: static;
+        margin: 8px 0;
+    }
+}
+
+/* NEXUS_UNIFIED_WORKSPACE_SIZE_V1 */
+
+/* Common design sizes */
+
+:root {
+    --nexus-page-padding: 20px;
+    --nexus-card-padding: 15px;
+    --nexus-form-padding: 18px;
+    --nexus-control-height: 38px;
+    --nexus-page-title: 24px;
+    --nexus-section-title: 18px;
+    --nexus-card-title: 16px;
+    --nexus-text-size: 13px;
+    --nexus-radius: 12px;
+    --nexus-gap: 12px;
+}
+
+/* Common page spacing */
+
+#workspace #mcp-page,
+#workspace #agents-page,
+#workspace #github-page,
+#workspace #documents-page,
+#workspace #usage-page,
+#workspace #admin-page,
+#workspace #settings-page {
+    padding: var(--nexus-page-padding)
+        clamp(16px, 3vw, 40px);
+}
+
+/* Common page headings */
+
+#mcp-page > h2,
+#agents-page .agent-heading h2,
+#github-page .gh-heading h2,
+#documents-page > h2,
+#usage-page .analytics-header h2,
+#admin-page .analytics-header h2,
+#settings-page > h2 {
+    font-size: var(--nexus-page-title);
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+    margin-bottom: 8px;
+}
+
+/* Common text size */
+
+#mcp-page,
+#agents-page,
+#github-page,
+#documents-page,
+#usage-page,
+#admin-page,
+#settings-page {
+    font-size: var(--nexus-text-size);
+}
+
+/* Common input sizes */
+
+#workspace :is(
+    #mcp-page,
+    #agents-page,
+    #github-page,
+    #documents-page,
+    #settings-page
+) :is(input, select):not([type="checkbox"]):not([type="radio"]) {
+    min-height: var(--nexus-control-height);
+    padding: 9px 12px;
+    font-size: var(--nexus-text-size);
+    border-radius: 9px;
+}
+
+#workspace :is(
+    #mcp-page,
+    #agents-page,
+    #github-page,
+    #settings-page
+) textarea {
+    padding: 10px 12px;
+    font-size: var(--nexus-text-size);
+    line-height: 1.6;
+    border-radius: 9px;
+    resize: vertical;
+}
+
+/* Common action buttons */
+
+#workspace :is(
+    #mcp-page,
+    #agents-page,
+    #github-page,
+    #documents-page,
+    #usage-page,
+    #admin-page,
+    #settings-page
+) button:not(.copy):not(.copy-code) {
+    font-size: var(--nexus-text-size);
+    border-radius: 9px;
+}
+
+/* =========================
+   MCP TOOLS
+   ========================= */
+
+#mcp-page > .hint {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#mcp-page #mcp-refresh {
+    min-height: 38px;
+    padding: 8px 14px;
+}
+
+#mcp-page .mcp-grid {
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#mcp-page .mcp-tool-card,
+#mcp-page .mcp-card {
+    padding: 15px;
+    border-radius: 12px;
+}
+
+#mcp-page .mcp-tool-card::before {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+}
+
+#mcp-page .mcp-tool-card b,
+#mcp-page .mcp-card h3 {
+    font-size: 16px;
+}
+
+#mcp-page .mcp-tool-card p {
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+#mcp-page .mcp-tool-card button {
+    min-height: 38px;
+    margin-top: 8px;
+    padding: 8px 12px;
+}
+
+#mcp-page #mcp-form {
+    padding: 18px;
+    gap: 12px;
+    margin: 16px 0;
+    border-radius: 12px;
+}
+
+#mcp-page #mcp-args {
+    min-height: 110px;
+    padding: 12px;
+    font-family: Consolas, monospace;
+}
+
+#mcp-page #mcp-form button {
+    min-height: 38px;
+}
+
+#mcp-page #mcp-result {
+    padding: 15px;
+    min-height: 90px;
+    max-height: 500px;
+    font-size: 13px;
+    border-radius: 12px;
+}
+
+/* =========================
+   AI AGENTS
+   ========================= */
+
+#agents-page .agent-heading {
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+}
+
+#agents-page .agent-heading p {
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+#agents-page .agents-filter-bar {
+    padding: 8px 12px;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+#agents-page .agents-grid {
+    gap: 12px;
+    margin: 14px 0;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+#agents-page .agent-card {
+    padding: 15px;
+    gap: 8px;
+    border-radius: 12px;
+}
+
+#agents-page .agent-card h3 {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+#agents-page .agent-card p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#agents-page .agent-card .agent-icon {
+    width: 36px;
+    height: 36px;
+}
+
+#agents-page .agent-work {
+    padding: 18px;
+    border-radius: 12px;
+}
+
+#agents-page #agent-prompt {
+    min-height: 105px;
+}
+
+#agents-page .agent-card-button-row {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 7px;
+}
+
+#agents-page .agent-card-button-row
+button:not([data-agent-history]),
+#agents-page .agent-card-button-row
+button[data-agent-history] {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    height: 38px;
+    min-height: 38px;
+    padding: 8px 12px;
+}
+
+#agents-page #agent-answer:not(:empty) {
+    padding: 16px;
+}
+
+/* =========================
+   GITHUB REPOSITORY
+   ========================= */
+
+#github-page .gh-heading {
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+}
+
+#github-page .gh-heading p {
+    font-size: 13px;
+}
+
+#github-page #gh-open-form {
+    padding: 18px;
+    gap: 10px;
+    border-radius: 12px;
+}
+
+#github-page #gh-repo {
+    min-height: 38px;
+    padding: 9px 12px;
+}
+
+#github-page #gh-open-form button,
+#github-page #gh-chat-form button,
+#github-page #gh-clear-repo,
+#github-page #gh-history-toggle,
+#github-page .gh-toolbar button {
+    min-height: 38px;
+    padding: 8px 12px;
+}
+
+#github-page .gh-summary {
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#github-page .gh-stat,
+#github-page .gh-pane {
+    padding: 15px;
+    border-radius: 12px;
+}
+
+#github-page .gh-stat strong {
+    font-size: 26px;
+    margin-top: 8px;
+}
+
+#github-page #gh-search-form {
+    padding: 14px;
+    border-radius: 12px;
+}
+
+#github-page .gh-browser {
+    gap: 12px;
+}
+
+#github-page .gh-file {
+    padding: 9px 10px;
+    font-size: 13px;
+}
+
+#github-page #gh-code {
+    padding: 14px;
+    font-size: 13px;
+}
+
+#github-page #gh-history-panel,
+#github-page #gh-ai-panel,
+#github-page #gh-chat-panel,
+#github-page #gh-architecture-panel {
+    padding: 18px;
+    margin: 16px 0;
+    border-radius: 12px;
+}
+
+#github-page .gh-history-row {
+    padding: 10px;
+    margin: 6px 0;
+}
+
+/* =========================
+   DOCUMENTS
+   ========================= */
+
+#documents-page p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#documents-page .doc-upload-box {
+    padding: 18px;
+    margin: 16px 0;
+    border-radius: 12px;
+}
+
+#documents-page #upload {
+    margin: 12px auto;
+    padding: 10px;
+}
+
+#documents-page #upload-btn,
+#documents-page #kb-refresh {
+    min-height: 38px;
+    padding: 8px 14px;
+}
+
+#documents-page #doc-search {
+    margin-bottom: 12px;
+}
+
+#documents-page #document-list {
+    gap: 12px;
+}
+
+#documents-page #document-list .doc-row {
+    padding: 15px;
+    gap: 10px;
+    border-radius: 12px;
+}
+
+#documents-page #kb-status {
+    padding: 15px;
+    min-height: 65px;
+    border-radius: 12px;
+}
+
+#documents-page #kb-status .doc-row {
+    padding: 10px;
+    margin: 7px 0;
+}
+
+/* =========================
+   USAGE AND ADMIN DASHBOARD
+   ========================= */
+
+#usage-page .analytics-header,
+#admin-page .analytics-header {
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#usage-page .analytics-refresh,
+#admin-page .analytics-refresh {
+    min-height: 38px;
+    padding: 8px 14px;
+}
+
+#usage-page .stats,
+#admin-page .stats {
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#usage-page .stat,
+#admin-page .stat {
+    padding: 15px;
+    gap: 8px;
+    min-height: 90px;
+    border-radius: 12px;
+}
+
+#usage-page .stat b,
+#admin-page .stat b {
+    font-size: 28px;
+    line-height: 1.3;
+}
+
+#usage-page .analytics-stat-icon,
+#admin-page .analytics-stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+}
+
+#usage-page .analytics-stat-icon svg,
+#admin-page .analytics-stat-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+#usage-page .analytics-charts,
+#admin-page .analytics-charts {
+    gap: 12px;
+    margin: 18px 0;
+}
+
+#usage-page .analytics-chart,
+#admin-page .analytics-chart {
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.analytics-chart h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.analytics-chart p {
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.analytics-bar-row {
+    margin: 14px 0;
+}
+
+.analytics-bar-track {
+    height: 9px;
+}
+
+/* =========================
+   SETTINGS
+   ========================= */
+
+#settings-page > h2 {
+    margin-bottom: 16px;
+}
+
+#settings-page .settings-section {
+    padding: 18px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+}
+
+#settings-page .settings-section-header {
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+#settings-page .settings-section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+}
+
+#settings-page .settings-section-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+#settings-page .settings-section-header h3 {
+    font-size: 18px;
+}
+
+#settings-page .settings-section-header p {
+    font-size: 12px;
+}
+
+#settings-page .settings-section > label {
+    gap: 6px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+#settings-page #instructions {
+    min-height: 105px;
+}
+
+#settings-page .settings-memory-toggle {
+    padding: 12px;
+    border-radius: 9px;
+}
+
+#settings-page button {
+    min-height: 38px;
+    padding: 8px 14px;
+}
+
+#settings-page #save-settings {
+    padding: 8px 16px;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+   ========================= */
+
+@media (max-width: 780px) {
+    #workspace #mcp-page,
+    #workspace #agents-page,
+    #workspace #github-page,
+    #workspace #documents-page,
+    #workspace #usage-page,
+    #workspace #admin-page,
+    #workspace #settings-page {
+        padding: 14px;
+    }
+
+    #github-page .gh-browser,
+    .analytics-charts {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    #agents-page .agents-grid,
+    #documents-page #document-list,
+    #mcp-page .mcp-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #usage-page .stats,
+    #admin-page .stats {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}

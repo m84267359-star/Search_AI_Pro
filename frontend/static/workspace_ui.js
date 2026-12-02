@@ -2157,3 +2157,162 @@
         characterData: true
     });
 })();
+
+/* NEXUS_AGENT_HISTORY_ICON_V1 */
+
+(function () {
+    const grid = document.getElementById("agents-grid");
+
+    if (!grid) return;
+
+    function updateHistoryButtons() {
+        grid.querySelectorAll(".agent-card").forEach(card => {
+
+            const history = card.querySelector(
+                "button[data-agent-history]"
+            );
+
+            const open = card.querySelector(
+                "button[data-enabled]:not([data-agent-history])"
+            ) || card.querySelector(
+                "button:not([data-agent-history])"
+            );
+
+            if (!history || !open) return;
+
+            if (history.dataset.iconReady === "true") return;
+
+            history.innerHTML = `
+                <svg width="21" height="21"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9
+                             9 9 0 0 0-6.5 2.8L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l4 2"/>
+                </svg>
+            `;
+
+
+            const historyLabel = document.createElement("span");
+            historyLabel.textContent = "History";
+            historyLabel.className = "agent-history-label";
+            history.appendChild(historyLabel);
+
+            history.title = "Agent History";
+
+            history.setAttribute(
+                "aria-label", "Agent History"
+            );
+
+            history.dataset.iconReady = "true";
+
+            const row = document.createElement("div");
+            row.className = "agent-card-button-row";
+
+            open.before(row);
+            row.append(open, history);
+        });
+    }
+
+    new MutationObserver(updateHistoryButtons).observe(
+        grid, { childList: true, subtree: true }
+    );
+
+    updateHistoryButtons();
+})();
+
+/* NEXUS_PROFESSIONAL_AGENT_ICONS_V1 */
+
+(function () {
+    const grid = document.getElementById("agents-grid");
+
+    if (!grid) return;
+
+    const icons = {
+        "Research Agent":
+            '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+
+        "Coding Agent":
+            '<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/>',
+
+        "Document Agent":
+            '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/>',
+
+        "Data Analyst Agent":
+            '<path d="M3 3v18h18M7 17v-5M12 17V7M17 17v-9"/>',
+
+        "Email Agent":
+            '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>',
+
+        "Automation Agent":
+            '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h9v9M6 9v9h9"/>',
+
+        "GitHub Agent":
+            '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M18 8v2c0 5-12 5-12 7"/>',
+
+        "SQL Agent":
+            '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>'
+    };
+
+    function svg(content, size = 22) {
+        return '<svg width="' + size +
+            '" height="' + size +
+            '" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="1.8" ' +
+            'stroke-linecap="round" stroke-linejoin="round" ' +
+            'aria-hidden="true" style="pointer-events:none">' +
+            content + '</svg>';
+    }
+
+    function updateCards() {
+        grid.querySelectorAll(".agent-card").forEach(card => {
+            const name = card.querySelector("h3")
+                ?.textContent.trim();
+
+            const icon = card.querySelector(".agent-icon");
+
+            if (icon && icons[name] &&
+                icon.dataset.professionalIcon !== "true") {
+
+                icon.dataset.professionalIcon = "true";
+                icon.innerHTML = svg(icons[name]);
+            }
+
+            const open = card.querySelector(
+                ".agent-card-button-row button:not([data-agent-history])"
+            );
+
+            if (open && !open.disabled &&
+                open.dataset.arrowReady !== "true") {
+
+                open.dataset.arrowReady = "true";
+
+                open.insertAdjacentHTML(
+                    "beforeend",
+                    svg('<path d="M5 12h14m-6-6 6 6-6 6"/>', 15)
+                );
+            }
+
+            const history = card.querySelector(
+                "button[data-agent-history]"
+            );
+
+            if (history) {
+                history.title = "View " + (name || "agent") + " history";
+                history.setAttribute("aria-label", history.title);
+            }
+        });
+    }
+
+    new MutationObserver(updateCards).observe(
+        grid, {childList: true, subtree: true}
+    );
+
+    updateCards();
+})();
