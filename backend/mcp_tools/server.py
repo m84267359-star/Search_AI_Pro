@@ -53,5 +53,10 @@ from mcp_tools.stats import database_usage_stats, database_chat_stats, database_
 for fn in (database_usage_stats, database_chat_stats, database_agent_stats):
     server.tool()(fn)
 
+
+# WEBSITE_MCP_REGISTRATION_V1
+from mcp_tools.website_tools import register_website_tools
+register_website_tools(server)
+
 if __name__ == "__main__":
     server.run(transport="stdio")

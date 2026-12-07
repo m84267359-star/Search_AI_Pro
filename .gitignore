@@ -38,3 +38,12 @@ backups/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Deployment and runtime files
+.vercel/
+*.py[cod]
+.mypy_cache/
+.coverage
+htmlcov/
+mcp_workspace/
+.venv-deploy/

@@ -1,4 +1,4 @@
-﻿import os
+import os
 import time
 from threading import Lock
 
@@ -52,7 +52,7 @@ def enabled(name, default="true"):
 
 def mark_unavailable(model):
     seconds = int(
-        os.getenv("MODEL_COOLDOWN_SECONDS", "300")
+        os.getenv("MODEL_COOLDOWN_SECONDS", "120")
     )
 
     with cooldown_lock:
@@ -96,7 +96,7 @@ def get_model_candidates(selected="auto"):
 
     max_attempts = max(
         1,
-        int(os.getenv("MAX_MODEL_ATTEMPTS", "2"))
+        int(os.getenv("MAX_MODEL_ATTEMPTS", "4"))
     )
 
     return candidates[:max_attempts]

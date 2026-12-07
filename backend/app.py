@@ -30,7 +30,7 @@ from werkzeug.utils import secure_filename
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env", override=True)
+load_dotenv(ROOT / ".env", override=False)
 DB = Path(os.getenv('DATABASE_PATH', str(ROOT / 'search_ai_pro.db')))
 UPLOADS = ROOT / 'uploads'
 UPLOADS.mkdir(exist_ok=True)
@@ -242,29 +242,20 @@ def me():
 @limiter.limit('8 per hour')
 @csrf_required
 def register():
-    data = payload()
-    email = str(data.get('email', '')).strip().lower()
-    password = str(data.get('password', ''))
-    if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email) or len(email) > 254:
-        return fail('Enter a valid email address')
-    if len(password) < 12 or len(password) > 128:
-        return fail('Password must be 12–128 characters')
-    admin_email = os.getenv('ADMIN_EMAIL', '').lower().strip()
-    try:
-        cur = db().execute('INSERT INTO users(email,password_hash,created_at,is_admin) VALUES (:p0,:p1,:p2,:p3) RETURNING id', {'p0': email, 'p1': generate_password_hash(password), 'p2': stamp(), 'p3': int(bool(admin_email) and email == admin_email)})
-        db().execute('INSERT INTO settings(user_id,model) VALUES (:p0,:p1)', {'p0': cur.lastrowid, 'p1': DEFAULT_MODEL})
-        db().commit()
-    except IntegrityError:
-        db().rollback()
-        return fail('Email is already registered', 409)
-    login_user(User(db().execute('SELECT * FROM users WHERE id=:p0', {'p0': cur.lastrowid}).fetchone()))
-    return jsonify(ok=True), 201
+    # NEXUS_GOOGLE_LOGIN_UI_V3
+    return fail("Create your account using Google verification first.", 403)
+
+
+# NEXUS_GOOGLE_SIGN_IN_V1
+from core.google_login import register_google_login
+register_google_login(app, db, User, stamp, DEFAULT_MODEL, limiter)
 
 
 @app.post('/api/login')
 @limiter.limit('12 per hour')
 @csrf_required
 def login():
+    # NEXUS_MIXED_LOGIN_V4
     data = payload()
     row = db().execute('SELECT * FROM users WHERE email=:p0', {'p0': str(data.get('email', '')).strip().lower()}).fetchone()
     if not row or not check_password_hash(row['password_hash'], str(data.get('password', ''))):
@@ -397,7 +388,7 @@ def memory_context(prompt):
 @login_required
 def chats():
     q = str(request.args.get('q', ''))[:100]
-    rows = db().execute('SELECT DISTINCT c.* FROM chats c LEFT JOIN messages m ON m.chat_id=c.id\n      WHERE c.user_id=:p0 AND (c.title LIKE :p1 OR m.content LIKE :p2) ORDER BY c.updated_at DESC LIMIT 200', {'p0': int(current_user.id), 'p1': f'%{q}%', 'p2': f'%{q}%'}).fetchall()
+    rows = db().execute('SELECT DISTINCT c.* FROM chats c INNER JOIN messages m ON m.chat_id=c.id\n      WHERE c.user_id=:p0 AND (c.title LIKE :p1 OR m.content LIKE :p2) ORDER BY c.updated_at DESC LIMIT 200', {'p0': int(current_user.id), 'p1': f'%{q}%', 'p2': f'%{q}%'}).fetchall()
     return jsonify([dict(r) for r in rows])
 
 
@@ -1185,6 +1176,18 @@ app.register_blueprint(github_bp)
 from github_tools.history_routes import register_github_history_routes
 register_github_history_routes(app, csrf_required)
 
+
+# WEBSITE_TESTING_API_V1
+from website_testing.website_testing_routes import register_website_testing_routes
+
+register_website_testing_routes(
+    app,
+    csrf_required,
+    limiter,
+    ai_model=DEFAULT_MODEL
+)  # WEBSITE_AI_MODEL_V1
+
+
 # GITHUB_CHAT_UI_V1
 _ask_endpoint = 'github_repository.repository_ask'
 app.view_functions[_ask_endpoint] = csrf_required(
@@ -1229,6 +1232,7 @@ register_delivery_routes(app, limiter, csrf_required)
 from mcp_tools.client import ALLOWED as _mcp_allowed, call_tool as _mcp_call
 from mcp_tools.auth_bridge import call_user_tool as _mcp_user_call
 from workflows.mcp_executor import validate_tool as _mcp_validate
+from mcp_tools.website_tools import WEBSITE_TOOLS as _website_mcp_names
 import asyncio as _mcp_async
 import time as _mcp_time
 from mcp import ClientSession as _McpSession, StdioServerParameters as _McpParams
@@ -1269,7 +1273,12 @@ def mcp_dashboard_run():
     try:
         if name in _mcp_private:
             if args: raise ValueError('No arguments permitted')
-        else: _mcp_validate(name,args)
+        # WEBSITE_MCP_VALIDATION_V2
+        elif name in _website_mcp_names:
+            from mcp_tools.website_tools import validate_website_tool_args
+            validate_website_tool_args(name, args)
+        else:
+            _mcp_validate(name,args)
     except ValueError:
         return jsonify(error='Invalid tool arguments'),400
     start=_mcp_time.monotonic()

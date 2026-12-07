@@ -69,7 +69,7 @@ async function restoreWorkspacePage() {
     }
 }
 
-function showPage(name){saveWorkspacePage(name);for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Workspace',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
+function showPage(name){saveWorkspacePage(name);for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler','website-testing'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Workspace',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler','website-testing':'Website Testing'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
 async function init(){const me=await api('/api/me');$('auth').hidden=me.authenticated;$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme);await Promise.all([refreshChats(),refreshDocs()]);await restoreWorkspacePage()}
 $('toggle-auth').onclick=()=>{registerMode=!registerMode;$('auth-title').textContent=registerMode?'Create your account':'Welcome back';$('auth-submit').textContent=registerMode?'Register':'Sign in';$('toggle-auth').textContent=registerMode?'Already registered? Sign in':'Create an account';$('auth-error').textContent=''};
 $('auth-form').onsubmit=async e=>{e.preventDefault();try{await api(registerMode?'/api/register':'/api/login',json('POST',{email:$('email').value,password:$('password').value}));$('password').value='';chatId=null;window.history.replaceState(null,'',window.location.pathname);await init();await newChat()}catch(err){$('auth-error').textContent=err.message}};
@@ -77,7 +77,7 @@ $('logout').onclick=async()=>{await api('/api/logout',json('POST',{}));chatId=nu
 async function refreshChats(){const chats=await api('/api/chats?q='+encodeURIComponent($('chat-filter').value));const list=$('chat-list');list.replaceChildren();let previousGroup=null;for(const c of chats){const group=historyDateGroup(c.updated_at||c.created_at);if(group!==previousGroup){const heading=document.createElement('div');heading.className='history-date';heading.textContent=group;list.append(heading);previousGroup=group;}const row=document.createElement('div');row.className='chat-item'+(chatId===c.id?' active':'');const open=document.createElement('button');open.className='chat-open';open.textContent='▤ '+c.title;open.onclick=()=>openChat(c.id);const rename=document.createElement('button');rename.className='chat-action';rename.textContent='✎';rename.title='Rename';rename.onclick=async()=>{const title=prompt('Rename conversation:',c.title);if(title===null)return;try{await api('/api/chats/'+c.id,json('PATCH',{title}));refreshChats()}catch(e){toast(e.message)}};const del=document.createElement('button');del.className='chat-action';del.textContent='×';del.title='Delete';del.onclick=async()=>{if(!confirm('Delete this chat?'))return;await api('/api/chats/'+c.id,{method:'DELETE'});if(chatId===c.id){chatId=null;$('messages').replaceChildren()}refreshChats()};row.append(open,rename,del);list.append(row)}}
 $('chat-filter').oninput=()=>refreshChats().catch(e=>toast(e.message));
 function emptyChat(){const e=document.createElement('div');e.className='empty';e.innerHTML='<div class="sparkle">✦</div><h1>What can I help you discover?</h1><p>Ask anything, search the web, or analyze a document.</p>';return e}
-async function newChat(){const d=await api('/api/chats',json('POST',{}));chatId=d.id;$('messages').replaceChildren(emptyChat());showPage('chat');refreshChats()}
+async function newChat(){if(busy)return;chatId=null;$('messages').replaceChildren(emptyChat());showPage('chat');refreshChats()}
 $('new-chat').onclick=()=>newChat().catch(e=>toast(e.message));
 function addMessage(role,text,sources=[]){const div=document.createElement('div');div.className='message '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?'YOU':'✦ SEARCH AI';const content=document.createElement('div');content.className='message-content';if(role==='assistant'){renderMarkdown(content,text)}else{content.textContent=text;}div.append(label,content);if(role==='assistant'){const links=document.createElement('div');links.className='sources';for(const s of sources){if(!/^https?:\/\//.test(s.url))continue;const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||s.url;links.append(a)}div.append(links);const copy=document.createElement('button');copy.className='copy';copy.textContent='Copy';copy.onclick=()=>navigator.clipboard.writeText(content.dataset.raw||content.textContent).then(()=>toast('Copied'));div.append(copy)}$('messages').append(div);$('messages').scrollTop=$('messages').scrollHeight;return {content,div}}
 async function openChat(id){chatId=id;const d=await api('/api/chats/'+id);$('messages').replaceChildren();if(!d.messages.length)$('messages').append(emptyChat());else for(const m of d.messages)addMessage(m.role,m.content,m.sources);showPage('chat');refreshChats()}
@@ -120,7 +120,7 @@ function queueStreamRender(element, delta) {
 
 async function send(){if(busy)return;const text=$('prompt').value.trim()||(pendingImageData?'Describe this image.':'');if(!text)return;busy=true;$('chat-model').disabled=true;
 generationController = new AbortController();
-setGenerating(true);let retryInfo=null,retryOut=null,retryFailed=false;try{if(!chatId)await newChat();if($('messages').querySelector('.empty'))$('messages').replaceChildren();addMessage('user',text);$('prompt').value='';const out=addMessage('assistant','');retryOut=out;retryInfo={chat:chatId,text,model:$('chat-model').value,search:$('web-search').value,document:$('document-select').value};let raw='',done=false;const r=await fetch('/api/chats/'+chatId+'/stream',{signal:generationController.signal,method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({message:text,image_data:pendingImageData,model:$('chat-model').value,search_mode:$('web-search').value,document_id:$('document-select').value||null})});if(!r.ok){const d=await r.json();throw Error(d.error||'Request failed')}clearPendingImage();const reader=r.body.getReader();const decoder=new TextDecoder();while(true){const {value,done:ended}=await reader.read();raw+=decoder.decode(value||new Uint8Array(),{stream:!ended});const cut=raw.lastIndexOf('\n\n');if(cut>=0){const completed=raw.slice(0,cut+2);raw=raw.slice(cut+2);parseSSE(completed,(event,d)=>{if(event==='delta'){queueStreamRender(out.content,d.text);}if(event==='error'){flushStreamRender(out.content);renderMarkdown(out.content,(out.content.dataset.raw||'')+'\n\nError: '+d.error);toast(d.error)}if(event==='done'){flushStreamRender(out.content);done=true;const links=document.createElement('div');links.className='sources';for(const s of d.sources||[]){if(!/^https?:\/\//.test(s.url))continue;const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||s.url;links.append(a)}out.div.append(links)}})}if(ended)break}flushStreamRender(out.content);if(!done){retryFailed=true;toast('Stream ended before completion');}await refreshChats()}catch(e){
+setGenerating(true);let retryInfo=null,retryOut=null,retryFailed=false;try{if(!chatId){const d=await api('/api/chats',json('POST',{}));chatId=d.id;}if($('messages').querySelector('.empty'))$('messages').replaceChildren();addMessage('user',text);$('prompt').value='';const out=addMessage('assistant','');retryOut=out;retryInfo={chat:chatId,text,model:$('chat-model').value,search:$('web-search').value,document:$('document-select').value};let raw='',done=false;const r=await fetch('/api/chats/'+chatId+'/stream',{signal:generationController.signal,method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({message:text,image_data:pendingImageData,model:$('chat-model').value,search_mode:$('web-search').value,document_id:$('document-select').value||null})});if(!r.ok){const d=await r.json();throw Error(d.error||'Request failed')}clearPendingImage();const reader=r.body.getReader();const decoder=new TextDecoder();while(true){const {value,done:ended}=await reader.read();raw+=decoder.decode(value||new Uint8Array(),{stream:!ended});const cut=raw.lastIndexOf('\n\n');if(cut>=0){const completed=raw.slice(0,cut+2);raw=raw.slice(cut+2);parseSSE(completed,(event,d)=>{if(event==='delta'){queueStreamRender(out.content,d.text);}if(event==='error'){flushStreamRender(out.content);renderMarkdown(out.content,(out.content.dataset.raw||'')+'\n\nError: '+d.error);toast(d.error)}if(event==='done'){flushStreamRender(out.content);done=true;const links=document.createElement('div');links.className='sources';for(const s of d.sources||[]){if(!/^https?:\/\//.test(s.url))continue;const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||s.url;links.append(a)}out.div.append(links)}})}if(ended)break}flushStreamRender(out.content);if(!done){retryFailed=true;toast('Stream ended before completion');}await refreshChats()}catch(e){
     if(e.name === 'AbortError'){
         toast('Generation stopped');
     }else{
@@ -2341,6 +2341,11 @@ el('target').onchange=fields;el('type').onchange=fields;el('cancel').onclick=res
             url, window.location.href
         ).pathname;
 
+        // WEBSITE_LOADER_EXCLUSION_V1
+        if (path === '/api/website-testing/run') {
+            return originalApi(url, opts);
+        }
+
         if (!path.startsWith('/api/')) {
             return originalApi(url, opts);
         }
@@ -2635,3 +2640,52 @@ el('target').onchange=fields;el('type').onchange=fields;el('cancel').onclick=res
 
 })();
 
+
+
+// NEXUS_EMAIL_SUCCESS_TOAST_V1
+function showEmailSuccess() {
+    document.getElementById('nexus-email-success')?.remove();
+
+    const box = document.createElement('div');
+    box.id = 'nexus-email-success';
+    box.setAttribute('role', 'status');
+
+    box.innerHTML = `
+        <strong style="color:#22c55e;font-size:16px;">
+            &#10003; Email sent successfully
+        </strong>
+        <div style="margin-top:9px;">
+            Your email has been sent successfully.
+        </div>
+    `;
+
+    Object.assign(box.style, {
+        position: 'fixed',
+        right: '24px',
+        bottom: '24px',
+        zIndex: '2147483647',
+        background: 'var(--panel, #191e2d)',
+        color: 'var(--text, #ffffff)',
+        border: '1px solid #22c55e',
+        borderRadius: '14px',
+        padding: '18px 22px',
+        maxWidth: 'calc(100vw - 48px)',
+        boxShadow: '0 8px 30px rgba(0,0,0,.25)',
+        pointerEvents: 'none'
+    });
+
+    
+    const modal = document.querySelector('dialog[open]');
+
+    if (modal) {
+        modal.appendChild(box);
+    } else {
+        document.body.appendChild(box);
+    }
+
+    box.style.zIndex = '2147483647';
+    box.style.filter = 'none';
+    box.style.opacity = '1';
+
+    setTimeout(() => box.remove(), 5000);
+}

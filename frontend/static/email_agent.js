@@ -90,6 +90,8 @@ function mountEmailAgent(api, json, toast) {
 
         $e("email-connect-btn").textContent =
             connected ? "Reconnect Gmail" : "Connect Gmail";
+        // NEXUS_MIXED_LOGIN_V4
+        $e("email-connect-btn").title = "Connect " + d.sender + " with Google and allow email sending. No Gmail password is entered in Agentic Nexus.";
 
         return d;
     }
@@ -258,7 +260,7 @@ function mountEmailAgent(api, json, toast) {
             $e("email-delivery-format").hidden = true;
             $e("email-final-send").textContent = "Send Email";
 
-            toast("Email sent successfully");
+            showEmailSuccess();
 
             document.dispatchEvent(
                 new CustomEvent("email-agent-sent")
