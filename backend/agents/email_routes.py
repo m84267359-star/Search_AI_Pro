@@ -70,6 +70,14 @@ def register_email_routes(app, limiter, csrf_required):
         return jsonify(url=url)
 
 
+    # NEXUS_MIXED_LOGIN_V4
+    def gmail_connection_error(message, status):
+        from flask import render_template, make_response
+        response = make_response(render_template('gmail_connection_error.html', message=message), status)
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        return response
+
     @app.get("/api/email/oauth/callback")
     @login_required
     def email_oauth_callback():
@@ -77,25 +85,27 @@ def register_email_routes(app, limiter, csrf_required):
         saved = session.pop("email_oauth", None)
 
         if not saved:
-            return "Authorization session expired.", 400
+            return gmail_connection_error("Authorization session expired.", 400)
 
         if saved["user_id"] != int(current_user.id):
-            return "Invalid authorization user.", 403
+            return gmail_connection_error("Invalid authorization user.", 403)
 
         if time.time() - saved["created"] > 600:
-            return "Authorization expired.", 400
+            return gmail_connection_error("Authorization expired.", 400)
 
         received_state = request.args.get("state", "")
 
         if not secrets.compare_digest(
             saved["state"], received_state
         ):
-            return "Invalid authorization state.", 403
+            return gmail_connection_error("Invalid authorization state.", 403)
 
         code = request.args.get("code")
 
         if not code:
-            return "Google authorization cancelled.", 400
+            if request.args.get("error") == "access_denied":
+                return gmail_connection_error("Google did not grant permission. You can reconnect later. If Google says access is blocked, contact the app administrator.", 403)
+            return gmail_connection_error("Google authorization was cancelled. Try Connect Gmail again.", 400)
 
         try:
             flow = create_flow(
@@ -118,10 +128,10 @@ def register_email_routes(app, limiter, csrf_required):
                 "https://www.googleapis.com/auth/gmail.send"
                 not in granted
             ):
-                return "Gmail sending permission required.", 403
+                return gmail_connection_error("Gmail sending permission required.", 403)
 
             if not credentials.refresh_token:
-                return "Reconnect Gmail to obtain authorization.", 400
+                return gmail_connection_error("Reconnect Gmail to obtain authorization.", 400)
 
             encrypted = encrypt_credentials(credentials)
 
@@ -151,11 +161,7 @@ def register_email_routes(app, limiter, csrf_required):
                 type(exc).__name__
             )
 
-            return (
-                "Gmail connection failed. "
-                "Use the same email as your application login.",
-                400
-            )
+            return gmail_connection_error("Gmail could not be connected. Select your application email and grant the requested permission. If this continues, contact support.", 400)
 
 
     @app.post("/api/email/send")
@@ -197,6 +203,27 @@ def register_email_routes(app, limiter, csrf_required):
             body = data.get("body")
             request_id = data.get("request_id")
             delivery_format = data.get("delivery_format", "text")
+
+            # WEBSITE_EMAIL_ATTACHMENT_V1
+
+            website_report = None
+            website_report_id = data.get("website_report_id")
+
+            if "website_report_id" in data:
+
+                if delivery_format != "pdf":
+                    raise ValueError(
+                        "Website report requires PDF delivery."
+                    )
+
+                from website_testing.email_delivery import (
+                    get_owned_report
+                )
+
+                website_report = get_owned_report(
+                    uid,
+                    website_report_id
+                )
 
             if delivery_format not in ("pdf", "text"):
                 raise ValueError("Invalid delivery format")
@@ -342,7 +369,22 @@ def register_email_routes(app, limiter, csrf_required):
 
                 publish_progress("Generating PDF attachment")
 
-                attachment = create_delivery_pdf(subject, body)
+                if website_report is not None:
+
+                    from website_testing.email_delivery import (
+                        create_website_attachment
+                    )
+
+                    attachment = create_website_attachment(
+                        website_report
+                    )
+
+                else:
+
+                    attachment = create_delivery_pdf(
+                        subject,
+                        body
+                    )
 
                 publish_progress("PDF attachment generated")
 

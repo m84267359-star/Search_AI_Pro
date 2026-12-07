@@ -906,3 +906,29 @@ body.light {--bg:#f8f9fc;--side:#f0f2f8;--panel:#fff;--line:#dce1ec;--hover:#e9e
     color: #8b5cf6;
 }
 
+
+
+/* EMAIL_TOAST_VISIBILITY_FIX */
+#toast{
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  z-index: 99999 !important;
+  display: none;
+}
+
+/* NEXUS_TOAST_SIZE_FIX_V2 */
+#toast {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 24px !important;
+    right: 24px !important;
+    left: auto !important;
+    width: max-content !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: calc(100vw - 48px) !important;
+    padding: 14px 20px !important;
+    border-radius: 12px !important;
+    z-index: 99999 !important;
+}

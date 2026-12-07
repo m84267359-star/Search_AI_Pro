@@ -6130,3 +6130,56 @@ button[data-agent-history] {
             repeat(2, minmax(0, 1fr));
     }
 }
+
+
+/* NEXUS_GOOGLE_LOGIN_UI_V3 */
+#auth #toggle-auth, #auth .auth-security-note, #auth .nexus-legacy-hidden { display:none !important; }
+#auth .nexus-google-panel { margin:24px 0 0; text-align:center; }
+.nexus-google-button { box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:12px; min-height:44px; width:100%; padding:10px 16px; background:#fff; color:#1f1f1f; border:1px solid #747775; border-radius:8px; font-family:Roboto,Arial,sans-serif; font-size:14px; font-weight:500; line-height:22px; text-decoration:none; transition:background .15s,box-shadow .15s; }
+.nexus-google-button svg { flex:none; }
+.nexus-google-button:hover { background:#f3f6fc; color:#1f1f1f; box-shadow:0 2px 6px #0002; }
+.nexus-google-button:focus-visible, .nexus-google-back:focus-visible { outline:3px solid #8b83ff; outline-offset:4px; }
+#auth .nexus-google-help,.nexus-google-help { font-size:14px; line-height:1.6; margin:16px 0 0; color:var(--muted,#aeb9d0); }
+#auth .nexus-google-privacy { font-size:12px; line-height:1.6; margin:10px 0 0; color:var(--muted,#aeb9d0); }
+#auth .nexus-legacy-access { margin-top:22px; text-align:left; border-top:1px solid var(--line,#333c50); padding-top:18px; }
+#auth .nexus-legacy-access summary { cursor:pointer; text-align:center; color:var(--muted,#aeb9d0); font-size:13px; }
+#auth .nexus-legacy-access form { margin-top:16px; }
+.nexus-google-error-page { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; box-sizing:border-box; background:#111522; color:#f2f4fa; font:15px/1.6 system-ui,sans-serif; }
+.nexus-google-error-card { box-sizing:border-box; width:min(100%,440px); padding:32px; background:#191f2e; border:1px solid #333c50; border-radius:20px; text-align:center; box-shadow:0 20px 60px #0003; }
+.nexus-google-error-card img { display:block; width:92px; height:92px; object-fit:contain; margin:0 auto 18px; }
+.nexus-google-error-card h1 { font-size:23px; margin:0 0 12px; color:#f2f4fa; }
+.nexus-google-error-card p { color:#bdc7db; margin:0 0 24px; overflow-wrap:anywhere; }
+.nexus-google-back { display:inline-block; margin-top:18px; color:#c3baff; text-decoration:none; }
+@media(max-width:480px){.nexus-google-error-card{padding:24px;}.nexus-google-error-page{padding:16px;}}
+
+/* NEXUS_MIXED_LOGIN_V4 */
+#auth .nexus-create-account { display:block; text-align:center; color:#a99bff; margin:20px 0 4px; text-decoration:none; }
+#auth .nexus-auth-divider { margin:0 0 12px; color:var(--muted,#b6c0d4); }
+#auth .nexus-google-panel {margin-top:18px;}
+.nexus-google-error-card label {display:block;text-align:left;margin:12px 0 6px;}
+.nexus-google-error-card input {box-sizing:border-box;width:100%;padding:12px;border:1px solid #49536a;background:#101521;color:#fff;border-radius:8px;}
+.nexus-google-error-card button {width:100%;margin-top:16px;padding:12px;border:0;border-radius:8px;background:#7556cf;color:#fff;cursor:pointer;}
+.nexus-google-error-card button[name=skip] {background:transparent;border:1px solid #49536a;}
+
+
+
+
+
+
+
+/* NEXUS_WATERMARK_V4_START */
+
+#workspace main {
+    background-color: var(--bg);
+}
+
+#workspace main > section.page {
+    background-color: var(--bg) !important;
+    background-image: url("/static/images/nexus-watermark.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: 60% 55% !important;
+    background-size: min(80vw, 85vh) auto !important;
+    background-attachment: fixed !important;
+}
+
+/* NEXUS_WATERMARK_V4_END */

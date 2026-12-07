@@ -12,9 +12,31 @@
 <!-- MERMAID_UPGRADE_V1 -->
 <script src="/static/vendor/mermaid/mermaid.min.js"></script>
 
-<!-- BRAND_LOGO_V3 --><link rel="icon" type="image/png" href="/static/images/search-ai-logo.png?v=3"><link rel="stylesheet" href="/static/workspace_ui.css?v=4"></head><body class="dark">
-<div id="auth" class="auth"><div class="auth-card"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><h1 id="auth-title">Welcome back</h1><p>Multi-Agent AI Research and Workflow Automation Platform</p><form id="auth-form"><input id="email" type="email" autocomplete="email" placeholder="Email address" required><input id="password" type="password" minlength="12" autocomplete="current-password" placeholder="Password (12+ characters)" required><button id="auth-submit">Sign in</button></form><button class="link" id="toggle-auth">Create an account</button><p id="auth-error" class="error"></p></div></div>
-<div id="workspace" hidden><aside class="sidebar"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><button id="new-chat" class="primary">＋ New chat</button><input id="chat-filter" placeholder="⌕ Search chats and messages"><div class="side-label">YOUR CONVERSATIONS</div><div id="chat-list" class="chat-list"></div><div class="side-bottom"><div class="side-label">WORKSPACE</div><button id="scheduler-tab" type="button">◷ Workflow Scheduler</button><button id="mcp-tab" type="button">⚙ MCP Tools</button><button id="agents-tab" type="button">✦ AI Agents</button><button id="github-tab">&#9670; GitHub Repository</button><button id="documents-tab">▤ Documents</button><button id="usage-tab">▥ Usage dashboard</button><button id="admin-tab" hidden>◈ Admin dashboard</button><button id="settings-tab">⚙ Settings</button><button id="logout">↪ Logout</button></div></aside>
+<!-- BRAND_LOGO_V3 --><link rel="icon" type="image/png" href="/static/images/search-ai-logo.png?v=3"><link rel="stylesheet" href="/static/workspace_ui.css?v=5"><link rel="stylesheet" href="/static/website_testing.css?v=35"></head><body class="dark">
+<div id="auth" class="auth"><div class="auth-card"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><h1 id="auth-title">Welcome back</h1><p>Multi-Agent AI Research and Workflow Automation Platform</p><form id="auth-form"><input id="email" type="email" autocomplete="email" placeholder="Email address" required><input id="password" type="password" minlength="12" autocomplete="current-password" placeholder="Agentic Nexus password" required><button id="auth-submit">Sign in</button></form>
+<!-- NEXUS_MIXED_LOGIN_V4 -->
+<div class="nexus-google-panel"><p class="nexus-auth-divider">or</p>
+{% if google_login_enabled() %}
+<a class="nexus-google-button" href="/auth/google/start"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.66-.35-3.92H24v7.43h11a9.4 9.4 0 0 1-4.08 6.17v5.15h6.6c3.86-3.55 6.09-8.77 6.09-14.83z"/><path fill="#34A853" d="M24 44c5.5 0 10.11-1.82 13.48-4.71l-6.6-5.15c-1.83 1.23-4.17 1.96-6.88 1.96-5.32 0-9.83-3.59-11.44-8.42H5.76v5.31A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.56 27.68a12.02 12.02 0 0 1 0-7.36v-5.31H5.76a20 20 0 0 0 0 17.98z"/><path fill="#EA4335" d="M24 11.9c3 0 5.68 1.03 7.8 3.05l5.85-5.85C34.1 5.79 29.49 4 24 4A20 20 0 0 0 5.76 15.01l6.8 5.31C14.17 15.49 18.68 11.9 24 11.9z"/></svg><span>Continue with Google</span></a>
+<p class="nexus-google-help">Use your Google account or choose another account.</p>
+
+{% else %}<p class="error" role="alert">Google sign-in is unavailable. Contact your administrator.</p>{% endif %}
+</div>
+
+
+<button type="button" id="toggle-auth" hidden inert tabindex="-1" aria-hidden="true"></button>{% if google_login_enabled() %}<a class="nexus-create-account" href="/auth/google/start?mode=register">Create an account</a>{% endif %}<p id="auth-error" class="error"></p></div></div>
+<div id="workspace" hidden><aside class="sidebar"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><button id="new-chat" class="primary">＋ New chat</button><input id="chat-filter" placeholder="⌕ Search chats and messages"><div class="side-label">YOUR CONVERSATIONS</div><div id="chat-list" class="chat-list"></div><div class="side-bottom"><div class="side-label">WORKSPACE</div><button id="scheduler-tab" type="button">◷ Workflow Scheduler</button><button id="mcp-tab" type="button">⚙ MCP Tools</button><button id="agents-tab" type="button">✦ AI Agents</button><button id="github-tab">&#9670; GitHub Repository</button>
+<button id="website-testing-tab" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <rect x="8" y="6" width="8" height="14" rx="4"/>
+        <path d="M9 3l2 3m4-3-2 3M4 9h4m8 0h4M4 14h4m8 0h4M5 21l3-4m11 4-3-4M12 10v10"/>
+    </svg>
+    <span>Website Testing</span>
+</button>
+<button id="documents-tab">▤ Documents</button><button id="usage-tab">▥ Usage dashboard</button><button id="admin-tab" hidden>◈ Admin dashboard</button><button id="settings-tab">⚙ Settings</button><button id="logout">↪ Logout</button></div></aside>
 <main><header><button id="menu" aria-label="Toggle sidebar">☰</button><div><b id="page-title">New conversation</b><small>Multi-Agent AI Research and Workflow Automation Platform</small></div><div class="user-pill" id="user-email"></div><div class="nt-wrap"><button type="button" id="notification-bell" aria-label="Notifications" aria-expanded="false">🔔 <span id="nt-count" hidden></span></button><section id="nt-panel" hidden aria-label="Notifications"><div class="nt-head"><strong>Notifications</strong><button type="button" id="nt-close" aria-label="Close">×</button></div><div class="nt-actions"><button type="button" id="nt-all">Mark all as read</button><button type="button" id="nt-test">Test notification</button></div><p id="nt-status" role="status"></p><section id="tg-link" class="nt-item"><strong>Telegram notifications</strong><p id="tg-link-status" role="status">Check your connection.</p><p><a id="tg-link-bot" target="_blank" rel="noopener noreferrer"></a></p><p id="tg-link-code" style="overflow-wrap:anywhere;user-select:all"></p><div class="nt-actions"><button type="button" id="tg-link-start">Generate linking code</button><button type="button" id="tg-link-verify">Verify</button><button type="button" id="tg-link-refresh">Refresh status</button><button type="button" id="tg-link-delivery" hidden>Enable scheduled reports</button><button type="button" id="tg-link-delete" hidden>Unlink / cancel</button></div></section><div id="nt-list"></div></section></div></header><section id="chat-page" class="page"><div id="messages" class="messages"><div class="empty"><div class="sparkle">✦</div><h1>What can I help you discover?</h1><p>Ask anything, search the web, or analyze a document.</p><div class="suggestions"><button data-prompt="What are the latest AI trends?">Latest AI trends</button><button data-prompt="Explain Flask vs FastAPI with examples">Flask vs FastAPI</button><button data-prompt="Help me plan an AI automation project">AI project ideas</button></div></div></div><div class="composer"><div class="composer-tools"><label>Web search <select id="web-search"><option value="auto">Auto</option><option value="always">Always On</option><option value="off">Off</option></select></label><select id="document-select"><option value="">No document selected</option></select></div><div class="compose-row"><textarea id="prompt" rows="2" maxlength="8000" placeholder="Ask Agentic Nexus... (Enter to send)"></textarea><button id="voice" title="Voice search">🎙</button><button id="send" class="primary">➤</button></div><small>AI can make mistakes. Verify important information and sources.</small></div></section>
 <section id="scheduler-page" class="page panel" hidden><h2>Workflow Scheduler</h2><p class="hint">Schedule read-only AI and MCP tasks. Keep the application running.</p><button id="sched-refresh" type="button">Refresh</button><p id="sched-status" role="status"></p><div id="sched-stats" class="sched-grid"></div><form id="sched-form"><h3 id="sched-heading">Create scheduled task</h3><label>Task name<input id="sched-name" maxlength="120" required></label><label>Capability<select id="sched-target"></select></label><label id="sched-prompt-label">Prompt<textarea id="sched-prompt" maxlength="8000" rows="4"></textarea></label><label id="sched-args-label" hidden>Arguments (JSON)<textarea id="sched-args" rows="3">{}</textarea></label><label>Schedule<select id="sched-type"><option value="interval">Interval</option><option value="once">One-time</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label><label>Timezone<input id="sched-zone" value="Asia/Kolkata" required></label><label id="sched-min-label">Interval minutes<input id="sched-min" type="number" min="15" max="10080" value="30"></label><label id="sched-date-label" hidden>Run at (selected timezone)<input id="sched-date" type="datetime-local"></label><label id="sched-time-label" hidden>Time<input id="sched-time" type="time" value="09:00"></label><label id="sched-days-label" hidden>Days (mon,tue,wed,thu,fri,sat,sun)<input id="sched-days" value="mon,fri"></label><button class="primary" id="sched-save">Save task</button><button type="button" id="sched-cancel">Reset form</button></form><h3>Scheduled tasks</h3><div id="sched-list"></div><h3>Execution history</h3><div id="sched-history"></div></section><section id="mcp-page" class="page panel" hidden><h2>MCP Tools</h2><p class="hint">Discover and test permitted MCP tools.</p><button id="mcp-refresh" type="button">Test connection / Refresh tools</button><p id="mcp-status" role="status"></p><div id="mcp-list" class="mcp-grid"></div><form id="mcp-form"><h3>Manual tool test</h3><select id="mcp-select" required></select><label for="mcp-args">Arguments (JSON)</label><textarea id="mcp-args" rows="5" maxlength="2000">{}</textarea><button class="primary" id="mcp-run">Run tool</button></form><pre id="mcp-result" class="mcp-result"></pre></section><section id="agents-page" class="page panel" hidden>
 <div class="agent-heading"><h2>AI Agents</h2><p class="hint">Specialized assistants for your tasks.</p></div>
@@ -25,7 +47,143 @@
 <div class="agent-actions"><button id="data-preview" type="button" class="primary">Preview dataset</button><button id="data-clear" type="button">Clear</button></div>
 <p id="data-status" role="status"></p><div id="data-stats" class="stats"></div><div id="data-table" class="data-scroll"></div>
 <div id="data-controls" hidden><h3>Visualization</h3><div class="data-options"><label>Category / X<select id="data-x"></select></label><label>Numeric value / Y<select id="data-y"></select></label><label>Chart<select id="data-kind"><option value="bar">Bar</option><option value="line">Line</option><option value="scatter">Scatter</option><option value="pie">Pie</option></select></label></div><button id="data-chart" type="button">Generate chart</button><div id="data-plot"></div><h3>AI insights</h3><label>Question<textarea id="data-prompt" rows="4" maxlength="8000">Analyze this dataset and explain the key findings.</textarea></label><button id="data-analyze" class="primary" type="button">Analyze data</button><p id="data-meta" class="hint"></p><div id="data-answer" class="message-content"></div></div></section><section id="agent-work" class="agent-work" hidden><h3 id="agent-name"></h3><form id="agent-form"><label>Task<textarea id="agent-prompt" rows="5" maxlength="8000" required placeholder="Describe your task..."></textarea></label><div class="agent-actions"><button class="primary" id="agent-run" type="submit">Run agent</button><button id="agent-clear" type="button">Clear</button></div></form><p id="agent-meta" class="hint" role="status"></p><div id="agent-answer" class="message-content"></div><button id="agent-copy" type="button" disabled>Copy response</button></section>
-</section><section id="github-page" class="page panel github-page" hidden>
+</section>
+<section id="website-testing-page" class="page panel" hidden>
+
+    <div class="wt-heading">
+        <div>
+            <h2>Website Testing</h2>
+            <p class="hint">
+                Analyze website issues and generate testing reports.
+            </p>
+        </div>
+
+        <button id="wt-refresh" type="button">Refresh</button>
+    </div>
+
+    <div class="wt-stats">
+        <article class="wt-card">
+            <small>Total reports</small>
+            <strong id="wt-total-reports">0</strong>
+        </article>
+
+        <article class="wt-card">
+            <small>Total findings</small>
+            <strong id="wt-total-findings">0</strong>
+        </article>
+
+        <article class="wt-card">
+            <small>Current testing mode</small>
+            <strong class="wt-mode">URL / HTML</strong>
+        </article>
+    </div>
+
+    <form id="wt-form" class="wt-card">
+
+        <h3>Start Website Testing</h3>
+
+        <label for="wt-url">Website URL</label>
+
+        <input id="wt-url"
+               placeholder="https://example.com"
+               maxlength="2048"
+               required>
+
+
+<details id="wt-manual-mode">
+    <summary>Advanced: Manual HTML analysis</summary>
+
+    <label for="wt-html">Website HTML</label>
+
+    <textarea id="wt-html"
+              rows="6"
+              maxlength="100000"
+              placeholder="Paste HTML for offline analysis"></textarea>
+</details>
+
+
+        <div class="wt-options">
+            <span>SEO analysis</span>
+            <span>Accessibility</span>
+            <span>Link extraction</span>
+        </div>
+
+        <p class="hint">
+            Enter a public HTTPS website URL. HTML will be fetched automatically.
+        </p>
+
+        <label class="wt-link-option">
+    <input type="checkbox" id="wt-check-links">
+    Verify internal links (I have permission to test this website)
+</label>
+<label class="wt-link-option">
+    <input type="checkbox" id="wt-ai-analysis">
+    Generate AI fix recommendations with Gemini
+</label>
+
+<p class="hint">
+    Selected finding summaries will be sent to Gemini.
+    AI analysis may use API quota.
+</p>
+
+<label class="wt-link-option">
+    <input type="checkbox" id="wt-browser-audit">
+    Browser Testing &amp; Screenshots
+</label>
+
+<p class="hint">
+    Analyze desktop, tablet and mobile layouts,
+    JavaScript errors and screenshots.
+    Use only on websites you have permission to test.
+    Requires the isolated browser worker.
+</p>
+
+<div class="wt-actions">
+            <button id="wt-run" type="submit" class="primary">
+                Start Testing
+            </button>
+
+            <button id="wt-clear" type="button">
+                Clear
+            </button>
+        </div>
+
+    </form>
+
+    <p id="wt-status" role="status"></p>
+
+    <section id="wt-report" class="wt-card" hidden>
+
+        <div class="wt-heading">
+            <h3>Testing Report</h3>
+            <span id="wt-report-mode"></span>
+        </div>
+
+        <p id="wt-report-url"></p>
+
+        <div id="wt-report-stats" class="wt-stats"></div>
+
+        <h3>Testing coverage</h3>
+
+        <div id="wt-modules"></div>
+
+        <h3>Detected Findings</h3>
+
+        <div id="wt-findings"></div>
+
+    </section>
+
+    <section class="wt-card">
+
+        <h3>Testing History</h3>
+
+        <div id="wt-history"></div>
+
+    </section>
+
+</section>
+
+<section id="github-page" class="page panel github-page" hidden>
 <div class="gh-heading"><div><small>DEVELOPER WORKSPACE</small><h2>GitHub Repository</h2><p>Explore source code and review repository files.</p></div></div>
 <form id="gh-open-form" class="gh-toolbar"><input id="gh-repo" placeholder="https://github.com/owner/repository" maxlength="300" required aria-label="Repository URL"><button class="primary" type="submit">Open Repository</button><button id="gh-analyze" type="button">Analyze</button><button id="gh-ai-analyze" class="primary" type="button">&#10022; AI Analyze</button><button id="gh-ask" type="button" class="primary">Ask AI</button><button id="gh-architecture" type="button" class="primary">Architecture</button><button id="gh-report-pdf" type="button">Download Report</button></form>
 <div class="gh-history-actions"><button type="button" id="gh-clear-repo">Clear Repository</button><button type="button" id="gh-history-toggle" aria-expanded="false">History</button></div>
@@ -40,4 +198,4 @@
 <section id="usage-page" class="page panel" hidden><h2>API usage & estimated cost</h2><div class="stats" id="usage-stats"></div><p class="hint">Token-based estimates only; live web search and other tool charges are not included. Check your OpenAI billing dashboard for actual costs.</p></section>
 <section id="admin-page" class="page panel" hidden><h2>Admin dashboard</h2><div class="stats" id="admin-stats"></div><p class="hint">Admin access is controlled by the ADMIN_EMAIL configured before registration.</p></section>
 <section id="settings-page" class="page panel" hidden><h2>Settings</h2><label>AI model<select id="model"></select></label><label>Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Custom AI instructions<textarea id="instructions" rows="5" maxlength="2000" placeholder="How should Agentic Nexus respond?"></textarea></label><button id="save-settings" class="primary">Save settings</button><hr><h3>AI Memory</h3><label><input type="checkbox" id="memory-enabled"> Enable memory</label><p class="hint">Saved memories may be sent to Gemini. Do not store passwords or secrets.</p><div id="memory-list"></div><label>Add memory<textarea id="memory-new" maxlength="500" rows="2"></textarea></label><button type="button" id="memory-add">Add memory</button> <button type="button" id="memory-clear" class="danger">Clear memories</button><hr><h3>Privacy & history</h3><button id="delete-all" class="danger">Delete all my conversations</button><p class="hint">Your uploaded documents are managed separately on the Documents page.</p></section>
-<div id="toast" role="status"></div></main></div><script src="/static/vendor/plotly.min.js"></script><script src="/static/email_missing_fields.js"></script><script src="/static/email_agent.js"></script><script src="/static/delivery_format.js"></script><script src="/static/agent_delivery.js"></script><script src="/static/app.js"></script><script src="/static/workspace_ui.js?v=3"></script></body></html>
+<div id="toast" role="status"></div></main></div><script src="/static/vendor/plotly.min.js"></script><script src="/static/email_missing_fields.js"></script><script src="/static/email_agent.js"></script><script src="/static/delivery_format.js"></script><script src="/static/agent_delivery.js"></script><script src="/static/app.js"></script><script src="/static/workspace_ui.js?v=3"></script><script defer src="/static/website_testing.js?v=35"></script></body></html>

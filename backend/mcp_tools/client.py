@@ -6,6 +6,14 @@ from mcp.client.stdio import stdio_client
 
 SERVER = Path(__file__).resolve().with_name("server.py")
 ALLOWED = {"get_project_info", "get_current_datetime", "calculate"}
+
+# WEBSITE_MCP_ALLOWLIST_V1
+ALLOWED.update({
+    'analyze_website_seo',
+    'check_website_accessibility',
+    'analyze_page_performance',
+    'check_http_headers'
+})
 ALLOWED.update({"list_files", "search_files", "read_file", "get_file_info"})
 
 ALLOWED.update({'github_search_code', 'github_read_file', 'github_list_files', 'github_languages', 'github_analyze_repository', 'github_repository_info'})
@@ -14,6 +22,13 @@ ALLOWED.update({"database_info", "database_list_tables", "database_table_schema"
 
 import os
 ALLOWED.update({"database_usage_stats", "database_chat_stats", "database_agent_stats"})
+
+# WEBSITE_CLIENT_ALLOWLIST_V2
+
+from .website_browser_tools import TOOL_NAMES
+
+ALLOWED.update(TOOL_NAMES)
+
 
 async def call_tool(name, arguments=None, *, _trusted_user_id=None):
     if name not in ALLOWED:
