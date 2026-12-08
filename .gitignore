@@ -47,3 +47,9 @@ __pycache__/
 htmlcov/
 mcp_workspace/
 .venv-deploy/
+
+# Local development backups
+*.bak
+*.backup
+*.*_backup
+job_agent_backup_*/
