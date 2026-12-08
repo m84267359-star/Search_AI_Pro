@@ -24,6 +24,15 @@ Open http://127.0.0.1:5000 and register. Configure `OPENAI_API_KEY`, `FLASK_SECR
 - Browser speech recognition where supported (typically Chromium-based browsers); microphone permission required.
 - Dark/light theme, token usage and estimated token cost, admin counts.
 - Per-IP in-memory rate limiting, basic file validation, upload size limits, server-side API key.
+- Job Agent: encrypted resume/profile storage, user-reviewed PDF/DOCX/TXT extraction, structured preferences, explainable matching, saved jobs, application drafts and an assisted application tracker.
+
+## Job Agent
+
+The Job Agent is available from the workspace sidebar. Resume fields are heuristically extracted and must be reviewed; profile text is treated as data, not instructions. User-provided LinkedIn profile text is optional. A LinkedIn URL is stored but is never fetched or scraped. Job search uses the Adzuna API only when `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` are configured. Adzuna supports a subset of countries; the country selector accepts all ISO regions, while searches outside the provider's supported-country list are rejected rather than fabricated. City suggestions are provider-backed when available, and custom locations remain supported.
+
+Set a stable `JOB_DATA_ENCRYPTION_KEY` (recommended, at least 32 characters) or the already-required stable `FLASK_SECRET_KEY` to encrypt resume contents, extracted personal data, and application drafts. Do not rely on the app's development-time random Flask secret for persistent encrypted data. The job schema is additive and is initialized by the application; it can also be installed explicitly with `python -m scripts.migrations.migrate_job_agent_schema`.
+
+No LinkedIn authorization or employer application-submission integration is included. Applications are encrypted drafts; after review and explicit confirmation, the app opens the original employer page. The tracker changes external status only when the user reports it, and duplicate applications for the same discovered job are blocked. Job match scores use resume skills, stated experience, detected professional domain, qualifications, and location—not protected personal characteristics.
 
 ## Important limits and production checklist
 

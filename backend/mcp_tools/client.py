@@ -19,6 +19,7 @@ ALLOWED.update({"list_files", "search_files", "read_file", "get_file_info"})
 ALLOWED.update({'github_search_code', 'github_read_file', 'github_list_files', 'github_languages', 'github_analyze_repository', 'github_repository_info'})
 
 ALLOWED.update({"database_info", "database_list_tables", "database_table_schema"})
+ALLOWED.update({"job_search_provider_status", "search_public_jobs"})
 
 import os
 ALLOWED.update({"database_usage_stats", "database_chat_stats", "database_agent_stats"})
@@ -28,6 +29,10 @@ ALLOWED.update({"database_usage_stats", "database_chat_stats", "database_agent_s
 from .website_browser_tools import TOOL_NAMES
 
 ALLOWED.update(TOOL_NAMES)
+
+
+def is_tool_error(result):
+    return bool(getattr(result, "is_error", getattr(result, "isError", False)))
 
 
 async def call_tool(name, arguments=None, *, _trusted_user_id=None):
@@ -53,9 +58,14 @@ async def smoke_test():
                 names = {tool.name for tool in tools.tools}
                 assert names == ALLOWED, names
                 print("Tools:", sorted(names))
-                for name, args in [("get_project_info", {}), ("get_current_datetime", {}), ("calculate", {"a": 25, "b": 4, "operation": "multiply"})]:
+                for name, args in [
+                    ("get_project_info", {}),
+                    ("get_current_datetime", {}),
+                    ("calculate", {"a": 25, "b": 4, "operation": "multiply"}),
+                    ("job_search_provider_status", {}),
+                ]:
                     result = await session.call_tool(name, args)
-                    if result.is_error:
+                    if is_tool_error(result):
                         raise RuntimeError("MCP smoke test tool failed")
                     print(name, result.content)
                 print("SUCCESS: MCP tool calls completed")

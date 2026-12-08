@@ -16,7 +16,8 @@ class BaseAgent:
             raise ValueError('Prompt must contain 1-8000 characters')
         if not isinstance(context, str) or len(context) > 20000:
             raise ValueError('Context must contain at most 20000 characters')
-        key = os.getenv('GEMINI_API_KEY', '').strip()
+        from workflows.workflow_credentials import provider_key
+        key = provider_key('gemini')
         if not key:
             raise RuntimeError('Gemini API key is not configured')
         candidates = get_model_candidates(model)

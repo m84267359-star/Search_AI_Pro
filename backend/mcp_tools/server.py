@@ -1,8 +1,18 @@
+
+# MCP_ENV_LOADING_V1
+from pathlib import Path as _EnvPath
+from dotenv import load_dotenv as _load_mcp_dotenv
+
+_load_mcp_dotenv(
+    _EnvPath(__file__).resolve().parents[2] / ".env",
+    override=False
+)
+
 from datetime import datetime
 import math
-from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP
 
-server = MCPServer("Agentic Nexus")
+server = FastMCP("Agentic Nexus")
 
 @server.tool()
 def get_project_info() -> dict:
@@ -57,6 +67,28 @@ for fn in (database_usage_stats, database_chat_stats, database_agent_stats):
 # WEBSITE_MCP_REGISTRATION_V1
 from mcp_tools.website_tools import register_website_tools
 register_website_tools(server)
+
+# JOB_AGENT_MCP_V1
+@server.tool()
+def job_search_provider_status() -> dict:
+    """Return whether the configured public job-search provider is available."""
+    from agents.job_agents import provider_status
+    status = provider_status()
+    return {
+        "provider": status["provider"],
+        "configured": status["configured"],
+        "supported_countries": status["supported_countries"],
+        "automatic_submission": False,
+        "linkedin_scraping": False,
+    }
+
+
+@server.tool()
+def search_public_jobs(query: str, country: str) -> dict:
+    """Search current public job listings from Adzuna; provide an ISO country code."""
+    from agents.job_agents import search_provider
+    jobs, count = search_provider(query, country, results_per_page=10)
+    return {"source": "Adzuna", "count": count, "jobs": jobs}
 
 if __name__ == "__main__":
     server.run(transport="stdio")

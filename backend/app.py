@@ -157,6 +157,10 @@ def close_db(_):
 def init_db():
     if selected_engine() == 'postgresql':
         require_postgres_schema()
+        from database.database_backend import database_session
+        from database.job_agent_db import init_schema as init_job_agent_schema
+        with database_session(write_lock=True) as connection:
+            init_job_agent_schema(connection)
         return
     DB.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB)
@@ -181,6 +185,10 @@ def init_db():
 
     conn.commit()
     conn.close()
+    from database.database_backend import database_session
+    from database.job_agent_db import init_schema as init_job_agent_schema
+    with database_session(engine='sqlite', sqlite_path=DB, write_lock=True) as connection:
+        init_job_agent_schema(connection)
 
 
 def stamp():
@@ -1114,12 +1122,13 @@ def mcp_statistics():
     import asyncio
     import json as json_module
     from mcp_tools.auth_bridge import call_user_tool
+    from mcp_tools.client import is_tool_error
 
     async def collect():
         output = {}
         for name in ('database_usage_stats', 'database_chat_stats', 'database_agent_stats'):
             result = await call_user_tool(name)
-            if result.is_error:
+            if is_tool_error(result):
                 raise RuntimeError('MCP statistics tool failed')
             parts = [part.text for part in result.content if getattr(part, 'type', None) == 'text']
             if len(parts) != 1:
@@ -1229,7 +1238,7 @@ register_delivery_routes(app, limiter, csrf_required)
 
 
 # MCP_DASHBOARD_V1
-from mcp_tools.client import ALLOWED as _mcp_allowed, call_tool as _mcp_call
+from mcp_tools.client import ALLOWED as _mcp_allowed, call_tool as _mcp_call, is_tool_error as _mcp_is_error
 from mcp_tools.auth_bridge import call_user_tool as _mcp_user_call
 from workflows.mcp_executor import validate_tool as _mcp_validate
 from mcp_tools.website_tools import WEBSITE_TOOLS as _website_mcp_names
@@ -1284,13 +1293,36 @@ def mcp_dashboard_run():
     start=_mcp_time.monotonic()
     try:
         r=_mcp_async.run(_mcp_user_call(name) if name in _mcp_private else _mcp_call(name,args))
-        if r.is_error: return jsonify(error='MCP tool failed; GitHub tools may be rate limited'),503
+        if _mcp_is_error(r): return jsonify(error='MCP tool failed; GitHub tools may be rate limited'),503
         return jsonify(tool=name,elapsed_seconds=round(_mcp_time.monotonic()-start,2),result='\n'.join(p.text for p in r.content if getattr(p,'type',None)=='text')[:12000])
     except Exception:
         return jsonify(error='MCP execution failed'),503
 
 from scheduler.scheduler_routes import register_scheduler_routes
 _scheduler_engine = register_scheduler_routes(app, limiter, csrf_required)
+
+# VISUAL_WORKFLOW_API_V1
+from workflows.visual_workflow_routes import register_visual_workflow_routes
+
+register_visual_workflow_routes(app, limiter, csrf_required)
+from workflows.workflow_credentials import register_credential_routes
+register_credential_routes(app, limiter, csrf_required)
+from workflows.workflow_transfer import register_transfer_routes
+register_transfer_routes(app, limiter, csrf_required)
+
+# VISUAL_WORKFLOW_RUN_API_V1
+from workflows.visual_workflow_run_routes import register_visual_workflow_run_routes
+
+_visual_runner = register_visual_workflow_run_routes(app, limiter, csrf_required)
+from workflows.workflow_triggers import register_schedule_routes, install_scheduler
+register_schedule_routes(app, limiter, csrf_required)
+install_scheduler(app, _scheduler_engine)
+from workflows.workflow_webhooks import register_webhook_routes
+register_webhook_routes(app, limiter, csrf_required)
+
+from agents.job_routes import register_job_agent_routes
+register_job_agent_routes(app, limiter, csrf_required)
+
 
 from notifications.notification_routes import register_notification_routes
 register_notification_routes(app, limiter, csrf_required)

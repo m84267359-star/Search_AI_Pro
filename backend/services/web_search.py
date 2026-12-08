@@ -1,4 +1,4 @@
-﻿import os
+import os
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
@@ -7,9 +7,10 @@ from tavily import TavilyClient
 load_dotenv()
 
 
-def search_web(query):
+def search_web(query, limit=None):
 
-    api_key = os.getenv("TAVILY_API_KEY")
+    from workflows.workflow_credentials import provider_key
+    api_key = provider_key('tavily')
 
     if not api_key:
         raise RuntimeError("Tavily API key is missing")
@@ -24,6 +25,11 @@ def search_web(query):
         )
     )
 
+    if limit is not None:
+        if type(limit) is not int or limit not in (3, 5, 10):
+            raise ValueError("Invalid workflow search limit.")
+        maximum = limit
+
     response = client.search(
         query=query,
         search_depth="basic",
@@ -36,7 +42,7 @@ def search_web(query):
     context = []
     seen = set()
 
-    for result in response.get("results", []):
+    for result in response.get("results", [])[:maximum]:
 
         url = result.get("url", "")
         parsed = urlsplit(url)

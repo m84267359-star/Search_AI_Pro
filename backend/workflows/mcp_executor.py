@@ -1,6 +1,7 @@
 import asyncio
 import json
 from mcp_tools.client import call_tool
+from mcp_tools.client import is_tool_error
 
 TOOLS = {
     'calculate': {'a', 'b', 'operation'},
@@ -16,6 +17,8 @@ TOOLS = {
     'github_languages': {'repository'},
     'database_info': set(), 'database_list_tables': set(),
     'database_table_schema': {'table'},
+    'job_search_provider_status': set(),
+    'search_public_jobs': {'query', 'country'},
 }
 
 def validate_tool(name, args):
@@ -33,7 +36,7 @@ def validate_tool(name, args):
 def execute_tool(name, args):
     validate_tool(name, args)
     response = asyncio.run(call_tool(name, args))
-    if response.is_error:
+    if is_tool_error(response):
         hint = ' Check public repository access and GitHub API rate limits.' if name.startswith('github_') else ' Check tool arguments and server availability.'
         raise RuntimeError('MCP tool failed: ' + name + '.' + hint)
     text = '\n'.join(part.text for part in response.content if getattr(part, 'type', None) == 'text')

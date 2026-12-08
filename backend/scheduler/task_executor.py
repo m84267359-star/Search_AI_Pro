@@ -26,9 +26,9 @@ def execute_task(task):
     if target in STATS:
         if args:
             raise ValueError('Statistics accept no arguments')
-        from mcp_tools.client import call_tool
+        from mcp_tools.client import call_tool, is_tool_error
         response = asyncio.run(call_tool(target, {}, _trusted_user_id=owner))
-        if response.is_error:
+        if is_tool_error(response):
             raise RuntimeError('Statistics tool failed')
         answer = '\n'.join(p.text for p in response.content if getattr(p, 'type', None) == 'text')
         if not answer:
