@@ -133,6 +133,35 @@ from services.live_progress import register_progress_routes
 register_progress_routes(app)
 
 
+# NEXUS_SECURITY_HARDENING_V1
+# Explicit deployment profile; local development remains unchanged.
+def validate_deployment_config(env):
+    if env.get('NEXUS_PRODUCTION', '').lower() != 'true':
+        return
+    key = env.get('FLASK_SECRET_KEY', '').strip()
+    if len(key) < 32 or key.lower() in {'replace_me', 'change_me', 'your_secret_key'}:
+        raise RuntimeError('Production requires a strong FLASK_SECRET_KEY (at least 32 characters).')
+    if env.get('COOKIE_SECURE', '').lower() != 'true':
+        raise RuntimeError('Production requires COOKIE_SECURE=true and HTTPS.')
+    local_flags = ('NEXUS_LOCAL_CODE_RUNNER', 'NEXUS_LOCAL_DEPENDENCIES',
+                   'NEXUS_LOCAL_WEB_PREVIEW', 'NEXUS_LOCAL_NODE_RUNNER',
+                   'NEXUS_LOCAL_GIT', 'NEXUS_LOCAL_GITHUB', 'NEXUS_LOCAL_DEBUGGER')
+    if any(env.get(flag, '').lower() == 'true' for flag in local_flags):
+        raise RuntimeError('Disable all local execution and Git flags in production.')
+
+validate_deployment_config(os.environ)
+
+@app.after_request
+def nexus_security_headers(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'DENY')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    if request.path == '/' or request.path.startswith(('/api/', '/auth/')):
+        response.headers['Cache-Control'] = 'no-store'
+    if os.getenv('NEXUS_PRODUCTION', '').lower() == 'true':
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+    return response
+
 app.secret_key = os.getenv('FLASK_SECRET_KEY') or secrets.token_hex(32)
 app.config.update(MAX_CONTENT_LENGTH=12 * 1024 * 1024, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_SECURE=os.getenv('COOKIE_SECURE', 'false').lower() == 'true')
@@ -183,6 +212,11 @@ def init_db():
     ''')
 
 
+    # Additive SQLite indexes; PostgreSQL indexes are managed separately.
+    conn.execute('CREATE INDEX IF NOT EXISTS nexus_chats_owner_updated_idx ON chats(user_id, updated_at DESC, id DESC)')
+    conn.execute('CREATE INDEX IF NOT EXISTS nexus_messages_chat_id_idx ON messages(chat_id, id)')
+    conn.execute('CREATE INDEX IF NOT EXISTS nexus_documents_owner_id_idx ON documents(user_id, id)')
+    conn.execute('CREATE INDEX IF NOT EXISTS nexus_usage_owner_idx ON usage(user_id)')
     conn.commit()
     conn.close()
     from database.database_backend import database_session
@@ -200,13 +234,20 @@ def fail(msg, code=400):
 
 
 def payload():
-    return request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None and not request.is_json:
+        return {}
+    if not isinstance(data, dict):
+        abort(400, description='Expected a JSON object.')
+    return data
 
 
 def csrf_required(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
-        if not session.get('csrf') or request.headers.get('X-CSRF-Token') != session.get('csrf'):
+        expected = session.get('csrf')
+        supplied = request.headers.get('X-CSRF-Token', '')
+        if not isinstance(expected, str) or not expected or not secrets.compare_digest(supplied.encode('utf-8'), expected.encode('utf-8')):
             return fail('Invalid CSRF token. Refresh the page.', 403)
         return fn(*args, **kwargs)
     return wrapped
@@ -257,6 +298,10 @@ def register():
 # NEXUS_GOOGLE_SIGN_IN_V1
 from core.google_login import register_google_login
 register_google_login(app, db, User, stamp, DEFAULT_MODEL, limiter)
+
+# NEXUS_OWNER_AUTH_V1
+from core.owner_auth import register_owner_auth
+register_owner_auth(app, db, limiter)
 
 
 @app.post('/api/login')
@@ -396,7 +441,32 @@ def memory_context(prompt):
 @login_required
 def chats():
     q = str(request.args.get('q', ''))[:100]
-    rows = db().execute('SELECT DISTINCT c.* FROM chats c INNER JOIN messages m ON m.chat_id=c.id\n      WHERE c.user_id=:p0 AND (c.title LIKE :p1 OR m.content LIKE :p2) ORDER BY c.updated_at DESC LIMIT 200', {'p0': int(current_user.id), 'p1': f'%{q}%', 'p2': f'%{q}%'}).fetchall()
+    rows = db().execute(
+        '''
+        SELECT c.*
+        FROM chats c
+        WHERE c.user_id = :p0
+          AND EXISTS (
+              SELECT 1 FROM messages m
+              WHERE m.chat_id = c.id
+          )
+          AND (
+              c.title LIKE :p1
+              OR EXISTS (
+                  SELECT 1 FROM messages m
+                  WHERE m.chat_id = c.id
+                    AND m.content LIKE :p2
+              )
+          )
+        ORDER BY c.updated_at DESC
+        LIMIT 200
+        ''',
+        {
+            'p0': int(current_user.id),
+            'p1': f'%{q}%',
+            'p2': f'%{q}%'
+        }
+    ).fetchall()
     return jsonify([dict(r) for r in rows])
 
 
@@ -901,6 +971,7 @@ def chat_stream(chat_id):
 
    
     def generate():
+        client = None
         model = candidates[0]
         answer = ""
         sources = []
@@ -1071,6 +1142,12 @@ def chat_stream(chat_id):
             yield emit("error", {
                 "error": message
             })
+        finally:
+            if client is not None:
+                try:
+                    client.close()
+                except Exception:
+                    app.logger.warning("Unable to close Gemini client")
 
 
 
@@ -1154,6 +1231,11 @@ def admin_stats():
                    chats=db().execute('SELECT count(*) n FROM chats').fetchone()['n'],
                    requests=db().execute('SELECT count(*) n FROM usage').fetchone()['n'],
                    estimated_cost=db().execute('SELECT coalesce(sum(estimated_cost),0) n FROM usage').fetchone()['n'])
+
+
+@app.errorhandler(400)
+def bad_request(_):
+    return fail('Invalid request', 400)
 
 
 @app.errorhandler(404)
@@ -1326,6 +1408,9 @@ register_job_agent_routes(app, limiter, csrf_required)
 
 from notifications.notification_routes import register_notification_routes
 register_notification_routes(app, limiter, csrf_required)
+
+from agents.code_studio import register_code_studio
+register_code_studio(app, db, csrf_required, limiter)
 
 if __name__ == "__main__":
      _scheduler_engine.start()

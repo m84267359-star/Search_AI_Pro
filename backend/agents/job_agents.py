@@ -113,7 +113,8 @@ def extract_document_text(filename, blob):
                     document = source.read(MAX_RESUME_TEXT * 4 + 1)
                 if len(document) > MAX_RESUME_TEXT * 4:
                     raise ValueError("DOCX resume content exceeds the processing limit.")
-                root = ElementTree.fromstring(document)
+                from defusedxml.ElementTree import fromstring as safe_xml_fromstring
+                root = safe_xml_fromstring(document)
                 text = "\n".join(
                     part.text or "" for part in root.iter()
                     if part.tag.endswith("}t")

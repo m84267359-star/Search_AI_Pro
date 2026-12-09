@@ -137,6 +137,15 @@ def register_google_login(app, db, User, stamp, default_model, limiter):
             response.headers['Referrer-Policy'] = 'no-referrer'
         return response
 
+    # NEXUS_SEPARATE_REGISTRATION_V1
+    @app.get('/auth/google/register')
+    def nexus_google_register():
+        if current_user.is_authenticated:
+            return redirect('/')
+        if config() is None:
+            return error('Google registration is unavailable.', 503)
+        return render_template('google_register.html')
+
     @app.get('/auth/google/start')
     @limiter.limit('12 per hour')
     def nexus_google_start():
@@ -195,6 +204,8 @@ def register_google_login(app, db, User, stamp, default_model, limiter):
                 db().execute('DELETE FROM google_login_approvals WHERE user_id=:p0', {'p0': uid})
                 db().commit()
                 return sign_in(lookup_sub(sub))
+            if not flow.get('register'):
+                return error('No Agentic Nexus account found. Return to sign in and choose Create an account.', 403)
             # Never create admin access based on an email string alone.
             if email == os.environ.get('ADMIN_EMAIL', '').strip().lower():
                 return error('Reserved account. Contact your administrator.', 403)

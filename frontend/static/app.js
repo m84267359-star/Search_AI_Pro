@@ -1,6 +1,8 @@
 const $=id=>document.getElementById(id);const csrf=document.querySelector('meta[name="csrf-token"]').content;
 let chatId=null,registerMode=false,busy=false,settings=null,docs=[];
-function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
+// NEXUS_FRONTEND_PERFORMANCE_V1
+let toastTimer;
+function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').style.display='block';toastTimer=setTimeout(()=>$('toast').style.display='none',3500)}
 async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'X-CSRF-Token':csrf,...(opts.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(opts.headers||{})}});let d=await r.json().catch(()=>({error:'Unexpected response'}));if(!r.ok)throw Error(d.error||'Request failed');return d}
 const json=(method,body)=>({method,body:JSON.stringify(body)});
 
@@ -8,7 +10,7 @@ const json=(method,body)=>({method,body:JSON.stringify(body)});
 
 const workspacePages = [
     'chat', 'documents', 'usage', 'settings',
-    'admin', 'github', 'agents', 'mcp', 'scheduler', 'workflow-builder', 'jobs'
+    'admin', 'github', 'agents', 'mcp', 'scheduler', 'workflow-builder', 'jobs', 'code-studio'
 ];
 
 function saveWorkspacePage(name) {
@@ -69,13 +71,15 @@ async function restoreWorkspacePage() {
     }
 }
 
-function showPage(name){saveWorkspacePage(name);for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler','website-testing','workflow-builder','jobs'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Workspace',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler','workflow-builder':'Workflow Builder','website-testing':'Website Testing',jobs:'Job Agent'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
-async function init(){const me=await api('/api/me');$('auth').hidden=me.authenticated;$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme);await Promise.all([refreshChats(),refreshDocs()]);await restoreWorkspacePage()}
+function showPage(name){saveWorkspacePage(name);for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler','website-testing','workflow-builder','jobs','code-studio'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Workspace',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler','workflow-builder':'Workflow Builder','website-testing':'Website Testing',jobs:'Job Agent','code-studio':'Code Studio'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
+async function init(){const me=await api('/api/me');if(me.owner_auth_required){window.location.replace('/auth/owner');return false;}const ownerLink=$('nexus-owner-settings');if(ownerLink)ownerLink.hidden=!me.owner_settings;$('auth').hidden=me.authenticated;$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme);await Promise.all([refreshChats(),refreshDocs()]);await restoreWorkspacePage()}
 $('toggle-auth').onclick=()=>{registerMode=!registerMode;$('auth-title').textContent=registerMode?'Create your account':'Welcome back';$('auth-submit').textContent=registerMode?'Register':'Sign in';$('toggle-auth').textContent=registerMode?'Already registered? Sign in':'Create an account';$('auth-error').textContent=''};
-$('auth-form').onsubmit=async e=>{e.preventDefault();try{await api(registerMode?'/api/register':'/api/login',json('POST',{email:$('email').value,password:$('password').value}));$('password').value='';chatId=null;window.history.replaceState(null,'',window.location.pathname);await init();await newChat()}catch(err){$('auth-error').textContent=err.message}};
+$('auth-form').onsubmit=async e=>{e.preventDefault();try{await api(registerMode?'/api/register':'/api/login',json('POST',{email:$('email').value,password:$('password').value}));$('password').value='';chatId=null;window.history.replaceState(null,'',window.location.pathname);if(await init()===false)return;await newChat()}catch(err){$('auth-error').textContent=err.message}};
 $('logout').onclick=async()=>{await api('/api/logout',json('POST',{}));chatId=null;window.history.replaceState(null,'',window.location.pathname);$('messages').replaceChildren();await init()};
-async function refreshChats(){const chats=await api('/api/chats?q='+encodeURIComponent($('chat-filter').value));const list=$('chat-list');list.replaceChildren();let previousGroup=null;for(const c of chats){const group=historyDateGroup(c.updated_at||c.created_at);if(group!==previousGroup){const heading=document.createElement('div');heading.className='history-date';heading.textContent=group;list.append(heading);previousGroup=group;}const row=document.createElement('div');row.className='chat-item'+(chatId===c.id?' active':'');const open=document.createElement('button');open.className='chat-open';open.textContent='▤ '+c.title;open.onclick=()=>openChat(c.id);const rename=document.createElement('button');rename.className='chat-action';rename.textContent='✎';rename.title='Rename';rename.onclick=async()=>{const title=prompt('Rename conversation:',c.title);if(title===null)return;try{await api('/api/chats/'+c.id,json('PATCH',{title}));refreshChats()}catch(e){toast(e.message)}};const del=document.createElement('button');del.className='chat-action';del.textContent='×';del.title='Delete';del.onclick=async()=>{if(!confirm('Delete this chat?'))return;await api('/api/chats/'+c.id,{method:'DELETE'});if(chatId===c.id){chatId=null;$('messages').replaceChildren()}refreshChats()};row.append(open,rename,del);list.append(row)}}
-$('chat-filter').oninput=()=>refreshChats().catch(e=>toast(e.message));
+let chatSearchTimer, chatListVersion=0, chatListController;
+async function refreshChats(){clearTimeout(chatSearchTimer);const version=++chatListVersion;chatListController?.abort();const controller=new AbortController();chatListController=controller;const query=$('chat-filter').value;let chats;try{chats=await api('/api/chats?q='+encodeURIComponent(query),{signal:controller.signal});}catch(e){if(controller.signal.aborted||version!==chatListVersion)return;throw e;}finally{if(chatListController===controller)chatListController=null;}if(version!==chatListVersion||query!==$('chat-filter').value||$('workspace').hidden)return;const list=$('chat-list');const fragment=document.createDocumentFragment();let previousGroup=null;for(const c of chats){const group=historyDateGroup(c.updated_at||c.created_at);if(group!==previousGroup){const heading=document.createElement('div');heading.className='history-date';heading.textContent=group;fragment.append(heading);previousGroup=group;}const row=document.createElement('div');row.className='chat-item'+(chatId===c.id?' active':'');const open=document.createElement('button');open.className='chat-open';open.textContent='▤ '+c.title;open.onclick=()=>openChat(c.id);const rename=document.createElement('button');rename.className='chat-action';rename.textContent='✎';rename.title='Rename';rename.onclick=async()=>{const title=prompt('Rename conversation:',c.title);if(title===null)return;try{await api('/api/chats/'+c.id,json('PATCH',{title}));refreshChats()}catch(e){toast(e.message)}};const del=document.createElement('button');del.className='chat-action';del.textContent='×';del.title='Delete';del.onclick=async()=>{if(!confirm('Delete this chat?'))return;await api('/api/chats/'+c.id,{method:'DELETE'});if(chatId===c.id){chatId=null;$('messages').replaceChildren()}refreshChats()};row.append(open,rename,del);fragment.append(row)}list.replaceChildren(fragment);}
+$('chat-filter').oninput=()=>{clearTimeout(chatSearchTimer);++chatListVersion;chatListController?.abort();chatSearchTimer=setTimeout(()=>refreshChats().catch(e=>toast(e.message)),300);};
+$('logout').addEventListener('click',()=>{clearTimeout(chatSearchTimer);++chatListVersion;chatListController?.abort();});
 function emptyChat(){const e=document.createElement('div');e.className='empty';e.innerHTML='<div class="sparkle">✦</div><h1>What can I help you discover?</h1><p>Ask anything, search the web, or analyze a document.</p>';return e}
 async function newChat(){if(busy)return;chatId=null;$('messages').replaceChildren(emptyChat());showPage('chat');refreshChats()}
 $('new-chat').onclick=()=>newChat().catch(e=>toast(e.message));
@@ -94,6 +98,7 @@ function flushStreamRender(element) {
     if (!state) return;
     clearTimeout(state.timer);
     streamRenderQueue.delete(element);
+    if (!element.isConnected) return;
     renderMarkdown(element, state.text);
     const messages = $('messages');
     messages.scrollTop = messages.scrollHeight;
@@ -568,8 +573,7 @@ function stopGeneration(){
     observer.observe(
         document.getElementById('messages'),
         {
-            childList: true,
-            subtree: true
+            childList: true
         }
     );
 
@@ -953,8 +957,7 @@ const source = code.textContent.trim()
     );
 
     observer.observe(messages, {
-        childList: true,
-        subtree: true
+        childList: true
     });
 
     addCopyPromptButtons();
@@ -1024,7 +1027,7 @@ function initChatModelSelector(config){
       message.append(button);
     });
   }
-  const root=$('messages');if(root){new MutationObserver(attach).observe(root,{childList:true,subtree:true});attach();}
+  const root=$('messages');if(root){new MutationObserver(attach).observe(root,{childList:true});attach();}
 })();
 
 // REGENERATE_RESPONSE_V1
@@ -1059,7 +1062,7 @@ function initChatModelSelector(config){
       message.append(button);
     });
   }
-  const root=$('messages');if(root){new MutationObserver(attach).observe(root,{childList:true,subtree:true});attach();}
+  const root=$('messages');if(root){new MutationObserver(attach).observe(root,{childList:true});attach();}
 })();
 
 // RETRY_RESPONSE_V1

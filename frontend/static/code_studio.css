@@ -1,0 +1,1270 @@
+/* NEXUS_CODE_STUDIO_PHASE2 */
+#workspace main > #code-studio-page:not([hidden]){display:flex!important;flex:1 1 0!important;flex-direction:column;min-height:0!important;min-width:0;width:100%;max-width:none!important;box-sizing:border-box;margin:0!important;padding:6px 8px!important;gap:6px;overflow:hidden!important;background:var(--bg)!important;background-image:none!important;isolation:isolate;position:relative}
+#code-studio-page[hidden],#code-studio-page [hidden]{display:none!important}
+#code-studio-page::before,#code-studio-page::after{content:none!important}
+#workspace main:has(>#code-studio-page:not([hidden]))>header button[title="Export current conversation as PDF"]{display:none!important}
+#code-studio-page .cs-header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;flex:none;margin:0;padding:0}
+#workspace #code-studio-page .cs-header h2{font-size:17px;line-height:1.2;margin:0;letter-spacing:0}
+#code-studio-page .cs-header>.cs-actions{margin-left:auto;order:2}
+#cs-status{font-size:11px;color:var(--muted);margin:0;padding:0;overflow-wrap:anywhere;flex:1;min-width:100px;text-align:right}
+#code-studio-page .cs-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#code-studio-page .cs-layout{--cs-left:180px;--cs-right:280px;display:grid;grid-template-columns:minmax(0,var(--cs-left)) 5px minmax(0,1fr) 5px minmax(0,var(--cs-right));grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:0;min-width:0;overflow:hidden;margin:0;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+#code-studio-page .cs-pane{display:flex;flex-direction:column;gap:6px;padding:8px;min-width:0;min-height:0;overflow:auto;box-sizing:border-box}
+#workspace #code-studio-page h3{font-size:13px;line-height:1.3;margin:0 0 2px;padding:0}
+#workspace #code-studio-page :is(button,input,select){font-size:12px;min-height:30px;padding:5px 8px;border-radius:5px;box-sizing:border-box}
+#code-studio-page .cs-pane :is(input,select,textarea){width:100%;min-width:0;box-sizing:border-box}
+#code-studio-page .cs-pane>button{flex:none}
+#code-studio-page .cs-resizer{background:var(--line);cursor:col-resize;touch-action:none;outline-offset:-2px}
+#code-studio-page .cs-resizer:hover,#code-studio-page .cs-resizer:focus-visible{background:var(--accent)}
+#code-studio-page .cs-center{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#cs-tabs{display:flex;flex:none;min-height:30px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--line);background:var(--side)}
+#cs-tabs:empty{display:none}
+#cs-tabs .cs-tab{display:flex;align-items:center;flex:none;border-right:1px solid var(--line);border-top:2px solid transparent}
+#cs-tabs .cs-tab.active{background:var(--panel);border-top-color:var(--accent)}
+#workspace #code-studio-page #cs-tabs button{background:transparent;border:0;box-shadow:none;white-space:nowrap;min-height:28px;padding:4px 7px}
+#cs-active-file{font:11px monospace;flex:none;padding:5px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;color:var(--muted)}
+#cs-monaco,#cs-editor{flex:1 1 0;min-height:0;width:100%;min-width:0;box-sizing:border-box}
+#workspace #cs-editor{resize:none;border:0;border-radius:0;background:var(--bg);color:var(--text);font:13px/1.5 monospace;tab-size:4}
+#code-studio-page .cs-output{flex:none;max-height:28%;overflow:auto;border-top:1px solid var(--line);padding:4px 8px;font-size:11px}
+#workspace #code-studio-page #cs-output-toggle{border:0;background:transparent;font-size:11px;padding:3px;min-height:24px}
+#cs-output{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 monospace;margin:4px 0;min-height:45px}
+#cs-files{flex:1 1 0;min-height:0;overflow:auto}
+#cs-files details{margin:2px 0}#cs-files summary{cursor:pointer;font-size:12px;padding:4px 2px;overflow-wrap:anywhere}
+#cs-files .cs-tree-children{padding-left:10px;border-left:1px solid var(--line)}
+#workspace #code-studio-page #cs-files button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;overflow-wrap:anywhere;margin:1px 0;min-height:26px;padding:4px 6px}
+#workspace #code-studio-page #cs-files button.active{border-color:var(--accent);color:var(--accent)}
+#workspace #code-studio-page .cs-assistant .hint{font-size:11px;line-height:1.4;margin:0;color:var(--muted)}
+#code-studio-page .cs-conversation{flex:1 1 0;min-height:50px;overflow:auto}
+#cs-answer,#cs-changes pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace;margin:4px 0}
+#cs-changes pre{max-height:240px;overflow:auto}#cs-changes details{margin:6px 0}#cs-changes summary{cursor:pointer;overflow-wrap:anywhere;font-size:12px}
+#code-studio-page .cs-compose{flex:none;display:flex;flex-direction:column;gap:5px}
+#workspace #code-studio-page #cs-prompt{font-size:12px;padding:8px;min-height:75px;max-height:160px;resize:vertical;margin:0}
+@media(max-width:1000px){#workspace main > #code-studio-page:not([hidden]){overflow:auto!important}#code-studio-page .cs-layout{flex:none;grid-template-columns: minmax(120px,180px) minmax(0,1fr);grid-template-rows:450px minmax(260px,auto)}#code-studio-page .cs-resizer{display:none}#code-studio-page .cs-assistant{grid-column:1/-1;border-top:1px solid var(--line)}#code-studio-page .cs-conversation{flex:1 1 auto;max-height:320px}}
+@media(max-width:600px){#code-studio-page .cs-layout{grid-template-columns:1fr;grid-template-rows:200px 420px auto}#code-studio-page .cs-assistant{grid-column:1}#cs-status{text-align:left}}
+
+/* NEXUS_LOCAL_RUNNER_V1 */
+#cs-run{color:#64a875;border-color:#34794d}#cs-stop{color:#db6b6b}#cs-run:disabled,#cs-stop:disabled{opacity:.45;cursor:not-allowed}.cs-run-input{margin:auto;padding:18px;width:min(420px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px}.cs-run-input::backdrop{background:rgba(0,0,0,.55)}.cs-run-input label{display:block;font-size:13px}.cs-run-input textarea{display:block;width:100%;box-sizing:border-box;min-height:80px;margin:10px 0;font:13px monospace;resize:vertical}#cs-output{max-height:150px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* NEXUS_FULLSCREEN_V1 */
+
+#cs-fullscreen {
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+#cs-fullscreen:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+#cs-fullscreen[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+body.nexus-studio-fullscreen {
+    overflow: hidden !important;
+}
+
+#code-studio-page.cs-fullscreen-active,
+#code-studio-page:fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483000 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--bg, #11151e) !important;
+    background-image: none !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+#code-studio-page.cs-fullscreen-active[hidden] {
+    display: none !important;
+}
+
+#code-studio-page.cs-fullscreen-active::before,
+#code-studio-page.cs-fullscreen-active::after {
+    content: none !important;
+    display: none !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-header {
+    flex: 0 0 auto !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 0 6px !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-layout {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-center,
+#code-studio-page.cs-fullscreen-active .cs-pane {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-pane {
+    overflow: auto !important;
+}
+
+#code-studio-page.cs-fullscreen-active #cs-monaco,
+#code-studio-page.cs-fullscreen-active #cs-editor {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-output {
+    flex-shrink: 0 !important;
+    max-height: 30vh !important;
+    overflow: auto !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-header
+.cs-actions {
+    gap: 6px !important;
+    align-items: center !important;
+}
+
+#code-studio-page.cs-fullscreen-active .cs-header
+button {
+    white-space: nowrap !important;
+}
+
+/* NEXUS_EXPLORER_V3 */
+#cs-fullscreen{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#cs-fullscreen svg{flex:none}
+#workspace main > #code-studio-page.cs-fullscreen-active:not([hidden]){position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:2147483000!important;padding:6px!important;display:flex!important;overflow:hidden!important}
+#code-studio-page .cs-import-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#code-studio-page .cs-import-bar input[hidden]{display:none!important}
+#code-studio-page .cs-explorer .cs-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#cs-files .cs-tree-root{font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)!important}
+#cs-files .cs-tree-icon{display:inline-flex;vertical-align:middle;margin-right:5px;align-items:center;width:15px;height:15px;flex:none}
+#cs-files .cs-tree-icon svg{width:15px;height:15px}
+#cs-files .cs-tree-icon.folder{color:#d7a84e}#cs-files .cs-tree-icon.file{color:#77a8e6}
+#cs-files summary.selected,#cs-files button.selected{background:var(--hover,var(--panel))!important;outline:1px solid var(--accent);outline-offset:-1px;border-radius:4px}
+#cs-files summary:hover,#cs-files button:hover{background:var(--hover,var(--side))!important}
+#cs-files .cs-tree-children{padding-left:12px}
+#code-studio-page .cs-context-menu{position:fixed;z-index:2147483640;min-width:150px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 24px #0005;border-radius:7px;padding:4px}
+#code-studio-page .cs-context-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;cursor:pointer}
+#code-studio-page .cs-context-menu button:hover{background:var(--side)}
+@media(max-width:1000px){#workspace main > #code-studio-page.cs-fullscreen-active:not([hidden]){overflow:auto!important}#code-studio-page.cs-fullscreen-active .cs-layout{flex:none!important;min-height:0!important;overflow:visible!important}}
+
+
+/* CODE_STUDIO_COMPACT_TOOLBAR_V1_START */
+
+#code-studio-page .cs-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 8px 12px !important;
+    min-height: 58px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+#code-studio-page .cs-header h1,
+#code-studio-page .cs-title,
+#code-studio-page .code-studio-title {
+    margin: 0 !important;
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+}
+
+#code-studio-page .cs-header p,
+#code-studio-page .cs-subtitle,
+#code-studio-page .code-studio-subtitle {
+    display: none !important;
+}
+
+#code-studio-page .cs-actions {
+    margin-left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+}
+
+#code-studio-page .cs-toolbar-btn,
+#code-studio-page .cs-actions button,
+#code-studio-page .cs-actions a {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    background: rgba(14, 20, 38, 0.95) !important;
+    color: #e8eefc !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    font-size: 0 !important;
+}
+
+#code-studio-page .cs-toolbar-btn:hover,
+#code-studio-page .cs-actions button:hover,
+#code-studio-page .cs-actions a:hover {
+    border-color: #8d6bff !important;
+    color: #8d6bff !important;
+}
+
+#code-studio-page .cs-toolbar-btn.cs-run-btn {
+    color: #57d785 !important;
+    border-color: rgba(87,215,133,0.45) !important;
+}
+
+#code-studio-page .cs-toolbar-btn.cs-stop-btn {
+    color: #ff8a8a !important;
+    border-color: rgba(255,138,138,0.35) !important;
+}
+
+#code-studio-page .cs-toolbar-btn .cs-btn-icon {
+    width: 18px !important;
+    height: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 18px !important;
+}
+
+#code-studio-page .cs-toolbar-btn .cs-btn-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+#code-studio-page .cs-toolbar-btn .cs-btn-label {
+    display: none !important;
+}
+
+#code-studio-page .cs-header-status,
+#code-studio-page .cs-status-inline {
+    margin-left: 12px !important;
+    font-size: 13px !important;
+    color: #aab5d2 !important;
+}
+
+#code-studio-page .cs-header-topline,
+#code-studio-page .cs-toolbar-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+
+#code-studio-page .cs-header-topline .cs-title-wrap {
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+#code-studio-page .cs-header-topline .cs-title-wrap > * {
+    min-width: 0 !important;
+}
+
+#code-studio-page .cs-header-topline .cs-actions {
+    flex-shrink: 0 !important;
+}
+
+@media (max-width: 980px) {
+    #code-studio-page .cs-header {
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+    }
+
+    #code-studio-page .cs-actions {
+        width: 100% !important;
+        justify-content: flex-end !important;
+    }
+}
+
+/* CODE_STUDIO_COMPACT_TOOLBAR_V1_END */
+
+
+
+
+/* CODE_STUDIO_TERMINAL_V2_START */
+#cs-input-button,
+.cs-run-input {
+    display: none !important;
+}
+
+.cs-terminal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    background: rgba(10,16,30,0.92);
+}
+
+#cs-terminal-input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(15,22,40,0.96);
+    color: #eef2ff;
+    font: 500 14px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+}
+
+#cs-terminal-input:focus {
+    border-color: #8d6bff;
+    box-shadow: 0 0 0 2px rgba(141,107,255,0.18);
+}
+
+#cs-terminal-send {
+    min-width: 88px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(141,107,255,0.45);
+    background: linear-gradient(180deg, rgba(132,94,247,0.95), rgba(111,74,232,0.95));
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#cs-terminal-send:disabled,
+#cs-terminal-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+#cs-output {
+    white-space: pre-wrap;
+    overflow: auto;
+}
+/* CODE_STUDIO_TERMINAL_V2_END */
+
+/* NEXUS_EXPLORER_ICONS_V1 */
+
+#code-studio-page .cs-explorer {
+    overflow-x: hidden !important;
+    min-width: 0 !important;
+}
+
+#code-studio-page .cs-explorer .cs-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    margin: 4px 0 !important;
+}
+
+#code-studio-page .cs-explorer .cs-actions button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 5px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: inherit !important;
+    font-size: 0 !important;
+    border-radius: 5px !important;
+}
+
+#code-studio-page .cs-explorer .cs-actions button:hover {
+    background: rgba(130,110,220,.15) !important;
+    border-color: rgba(130,110,220,.35) !important;
+}
+
+#code-studio-page .cs-explorer .cs-actions button::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+}
+
+#cs-new-file::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6M14 2v6h6M14 2l6 6v4M17 14v8M13 18h8'/%3E%3C/svg%3E");
+}
+
+#cs-new-folder::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 19V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v4M3 19a2 2 0 0 0 2 2h7M17 14v8M13 18h8'/%3E%3C/svg%3E");
+}
+
+#cs-rename::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 5 4 4M4 20l4-1 13-13-4-4L4 15z'/%3E%3C/svg%3E");
+}
+
+#cs-delete-file::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7'/%3E%3C/svg%3E");
+}
+
+#code-studio-page #cs-delete-file:hover {
+    color: #ff7777 !important;
+}
+
+/* NEXUS_EXPLORER_ICONS_V1_END */
+
+
+/* NEXUS_TERMINAL_FORMAT_V3 */
+
+#cs-output {
+    font-family: Consolas, monospace !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.6 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    padding: 8px 12px !important;
+    min-height: 80px;
+    max-height: 28vh;
+    overflow-y: auto !important;
+}
+
+#cs-output-toggle {
+    font-size: 12px !important;
+    letter-spacing: .5px;
+    padding: 7px 12px !important;
+}
+
+#code-studio-page .cs-terminal-input-row {
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 12px !important;
+    gap: 6px !important;
+}
+
+#code-studio-page .cs-terminal-input-row::before {
+    content: ">";
+    color: #70c995;
+    font-family: Consolas, monospace;
+    font-size: 15px;
+}
+
+#cs-terminal-input {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 5px !important;
+    font: 400 13px Consolas, monospace !important;
+    color: inherit !important;
+}
+
+#cs-terminal-send {
+    display: none !important;
+}
+
+#code-studio-page
+.cs-terminal-input-row:has(input:disabled) {
+    display: none !important;
+}
+
+/* NEXUS_TERMINAL_FORMAT_V3_END */
+
+
+/* NEXUS_EXPLORER_HEADER_V1 */
+
+#code-studio-page .cs-explorer-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    width: 100% !important;
+}
+
+#code-studio-page .cs-explorer-header
+:is(h1,h2,h3,h4,strong) {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#code-studio-page .cs-explorer-header-tools {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 1px !important;
+    flex-shrink: 0;
+}
+
+#code-studio-page .cs-explorer-header-tools button {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+    padding: 3px !important;
+    margin: 0 !important;
+    font-size: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#code-studio-page .cs-explorer-header-tools button::before {
+    content: "";
+    display: block;
+    width: 15px;
+    height: 15px;
+    background: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+}
+
+#code-studio-page .cs-explorer-header-tools button:hover {
+    background: rgba(140,140,160,.18) !important;
+}
+
+#code-studio-page .cs-explorer {
+    overflow-x: hidden !important;
+}
+
+@media (max-width: 600px) {
+    #code-studio-page .cs-explorer-header {
+        flex-wrap: wrap !important;
+    }
+}
+
+/* NEXUS_EXPLORER_HEADER_V1_END */
+
+
+/* NEXUS_AI_CHAT_V4 */
+
+#code-studio-page .cs-assistant {
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+}
+
+#code-studio-page .cs-conversation {
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 6px 0 !important;
+}
+
+/* User prompt bubble */
+
+#cs-user-message {
+    padding: 11px 13px;
+    margin: 10px 0 16px;
+    border-radius: 12px;
+    background: rgba(128,128,160,.13);
+    border: 1px solid rgba(128,128,160,.15);
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cs-user-label {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: .65;
+    margin-bottom: 5px;
+}
+
+/* AI response */
+
+#code-studio-page #cs-answer {
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.65 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    margin: 8px 0 !important;
+}
+
+#cs-answer:not(:empty)::before {
+    content: "Nexus AI";
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #987cf0;
+    margin-bottom: 8px;
+}
+
+/* Proposed changes */
+
+#code-studio-page #cs-review {
+    border: 1px solid rgba(128,128,160,.2);
+    padding: 10px;
+    border-radius: 9px;
+    margin-top: 12px;
+}
+
+#code-studio-page #cs-review .cs-actions {
+    display: flex !important;
+    width: 100% !important;
+    gap: 6px !important;
+    margin: 10px 0 0 !important;
+    flex-wrap: wrap !important;
+}
+
+#code-studio-page #cs-review #cs-apply,
+#code-studio-page #cs-review #cs-discard {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    flex: 1 1 auto !important;
+    border-radius: 6px !important;
+    white-space: nowrap !important;
+}
+
+#code-studio-page #cs-review #cs-apply {
+    background: #24583d !important;
+    color: #b6f4cb !important;
+    border: 1px solid #377b57 !important;
+}
+
+#code-studio-page #cs-review #cs-discard {
+    background: transparent !important;
+    color: inherit !important;
+}
+
+/* Bottom prompt composer */
+
+#code-studio-page .cs-assistant .cs-compose {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 8px !important;
+    border: 1px solid rgba(128,128,160,.25);
+    border-radius: 12px !important;
+    margin-top: auto !important;
+    flex-shrink: 0 !important;
+}
+
+#code-studio-page .cs-assistant #cs-prompt {
+    width: 100% !important;
+    min-height: 100px !important;
+    padding: 6px !important;
+    margin: 0 0 38px !important;
+    font-size: 13px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    resize: none !important;
+    outline: none !important;
+}
+
+#code-studio-page .cs-assistant #cs-generate {
+    position: absolute !important;
+    right: 9px !important;
+    bottom: 9px !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #8266df !important;
+    color: white !important;
+}
+
+#code-studio-page .cs-compose::after {
+    content: "Enter to send";
+    position: absolute;
+    bottom: 18px;
+    left: 13px;
+    font-size: 10px;
+    opacity: .5;
+    pointer-events: none;
+}
+
+#cs-generate:disabled {
+    opacity: .45 !important;
+    cursor: wait !important;
+}
+
+/* NEXUS_AI_CHAT_V4_END */
+
+/* NEXUS_PERSISTENT_HISTORY_V1 */
+#code-studio-page .cs-history-bar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex:none;margin:4px 0}
+#code-studio-page .cs-history-bar select{width:100%;min-width:0;font-size:12px}
+#code-studio-page .cs-history-bar button{font-size:12px!important;width:auto!important;min-width:0!important;height:28px!important;padding:3px 8px!important;flex:1;background:transparent;border:1px solid var(--line);color:inherit;border-radius:5px}
+#code-studio-page .cs-history-transcript{display:flex;flex-direction:column;gap:12px;min-width:0}
+#code-studio-page .cs-history-user,#code-studio-page .cs-history-ai{font:400 13px/1.55 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px;border-radius:8px}
+#code-studio-page .cs-history-user{background:rgba(128,128,160,.14);border:1px solid var(--line)}
+#code-studio-page .cs-history-ai{padding-left:2px}
+#code-studio-page .cs-history-transcript strong{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+#code-studio-page #cs-answer:empty{display:none!important}
+
+
+
+/* NEXUS_ACTION_FEEDBACK_V1 */
+
+#cs-toast-host {
+    position: fixed;
+    right: 18px;
+    top: 18px;
+    width: min(360px, calc(100vw - 36px));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    z-index: 2147483647;
+    pointer-events: none;
+}
+
+#code-studio-page .cs-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px;
+    border-radius: 9px;
+    background: var(--panel, #191e2b);
+    color: var(--text, #edf0f7);
+    border: 1px solid var(--line, #343b49);
+    border-left: 3px solid #ef6464;
+    box-shadow: 0 8px 28px rgba(0,0,0,.32);
+    pointer-events: auto;
+    animation: csToastIn .18s ease-out;
+}
+
+#code-studio-page .cs-toast-warning {
+    border-left-color: #e7b858;
+}
+
+#code-studio-page .cs-toast-success {
+    border-left-color: #58c78a;
+}
+
+.cs-toast-symbol {
+    font-size: 19px;
+    font-weight: 600;
+    color: #ef7777;
+    line-height: 22px;
+}
+
+.cs-toast-warning .cs-toast-symbol {
+    color: #e7b858;
+}
+
+.cs-toast-success .cs-toast-symbol {
+    color: #58c78a;
+}
+
+.cs-toast-content {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.cs-toast-content strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+#code-studio-page .cs-toast-close {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 19px !important;
+    color: inherit !important;
+    cursor: pointer;
+}
+
+@keyframes csToastIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* NEXUS_CODE_REVIEW_V1 */
+#code-studio-page #cs-checkpoints{font-size:11px!important;width:auto!important;min-width:0!important;padding:0 8px!important;white-space:nowrap!important}
+#code-studio-page .cs-review-tools,#code-studio-page .cs-review-file{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+#code-studio-page .cs-review-file{border:1px solid var(--line);border-radius:6px;padding:6px;justify-content:space-between}
+#code-studio-page .cs-review-file label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+#code-studio-page .cs-review-file input{width:auto!important;flex:none;accent-color:#8b6ee8}
+#code-studio-page .cs-review-tools button,#code-studio-page .cs-review-file button,#code-studio-page .cs-review-dialog button{font-size:12px!important;width:auto!important;min-width:0!important;height:auto!important;min-height:28px!important;padding:5px 9px!important;white-space:normal!important}
+#code-studio-page .cs-review-tools span{font-size:11px;color:var(--muted)}
+#code-studio-page .cs-review-dialog{position:fixed;inset:0;margin:auto;width:min(1100px,94vw);height:min(650px,85dvh);max-width:94vw;max-height:85dvh;background:var(--bg,#181c29);color:var(--text,#eef0f7);border:1px solid var(--line,#444);border-radius:10px;padding:12px;box-sizing:border-box;overflow:hidden}
+#code-studio-page .cs-review-dialog[open]{display:flex;flex-direction:column;gap:8px}
+#code-studio-page .cs-review-dialog::backdrop{background:rgba(0,0,0,.6)}
+#code-studio-page .cs-review-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+#code-studio-page .cs-review-head strong{flex:1;min-width:0;overflow-wrap:anywhere}
+#code-studio-page .cs-diff-host{flex:1;min-height:0;min-width:0;overflow:hidden}
+#code-studio-page .cs-diff-fallback{display:grid;grid-template-columns:1fr 1fr;height:100%;gap:8px;overflow:auto}
+#code-studio-page .cs-diff-fallback section{min-width:0;overflow:auto}
+#code-studio-page .cs-diff-fallback pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace}
+#code-studio-page .cs-checkpoint-dialog{width:min(650px,94vw);height:min(500px,85dvh)}
+#code-studio-page .cs-checkpoint-list{overflow:auto;min-height:0;flex:1}
+#code-studio-page .cs-checkpoint-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:12px}
+
+/* NEXUS_AI_DEBUGGER_V1 */
+#code-studio-page .cs-debug-tools{display:inline-flex;gap:5px;align-items:center;float:right;margin:3px 8px;max-width:100%;}
+#code-studio-page .cs-debug-tools[hidden],#code-studio-page .cs-debug-tools button[hidden]{display:none!important;}
+#code-studio-page .cs-debug-tools button{font-size:11px!important;width:auto!important;min-width:0!important;min-height:24px!important;height:26px!important;padding:2px 9px!important;border:1px solid var(--line);border-radius:5px;background:transparent;color:inherit;cursor:pointer;}
+#code-studio-page #cs-fix-error{color:#eabf75!important;border-color:#a37b3d!important;}
+#code-studio-page #cs-retest{color:var(--text)!important;}
+#code-studio-page .cs-debug-tools button:hover{background:rgba(128,128,160,.15)!important;}
+#code-studio-page #cs-output{clear:both;}
+
+/* NEXUS_ADVANCED_TERMINAL_V1 */
+#code-studio-page .cs-output,#code-studio-page.cs-fullscreen-active .cs-output{display:flex!important;flex:0 0 var(--cs-terminal-height,220px)!important;flex-direction:column;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:0!important;}
+#code-studio-page .cs-term-header{display:flex;align-items:center;gap:6px;flex:none;padding:3px 8px;border-bottom:1px solid var(--line);min-width:0;}
+#code-studio-page .cs-term-header .cs-debug-tools{float:none;margin:0 0 0 auto;}
+#code-studio-page .cs-term-header>button:last-child{margin-left:auto;font-size:11px!important;min-height:24px!important;}
+#code-studio-page #cs-output{flex:1 1 0;min-height:0!important;max-height:none!important;overflow:auto!important;margin:0!important;padding:8px 12px!important;line-height:1.45!important;}
+#code-studio-page .cs-terminal-resize{height:5px;flex:none;background:var(--line);cursor:row-resize;touch-action:none;}
+#code-studio-page .cs-terminal-resize:hover{background:var(--accent);}
+#code-studio-page .cs-command-row{display:flex;align-items:center;gap:7px;padding:3px 12px;flex:none;border-top:1px solid var(--line);font:13px Consolas,monospace;}
+#code-studio-page .cs-command-row>span{color:#70c995;}
+#code-studio-page .cs-command-row>input{flex:1;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;font:13px Consolas,monospace!important;}
+#code-studio-page .cs-terminal-input-row{flex:none;}
+#code-studio-page .cs-output.cs-terminal-collapsed{flex:0 0 auto!important;}
+#code-studio-page .cs-terminal-collapsed :is(.cs-command-row,.cs-terminal-input-row){display:none!important;}
+
+/* NEXUS_LIVE_PREVIEW_V1 */
+#code-studio-page #cs-preview-open{width:auto!important;min-width:65px!important;font-size:12px!important;padding:4px 9px!important;}
+#code-studio-page #cs-preview-panel{display:flex;flex:1 1 0;min-height:120px;min-width:0;flex-direction:column;border-top:1px solid var(--line);overflow:hidden;background:var(--panel);}
+#code-studio-page #cs-preview-panel[hidden]{display:none!important;}
+#code-studio-page .cs-preview-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;flex:none;}
+#code-studio-page .cs-preview-bar select{flex:1;min-width:90px;max-width:100%;}
+#code-studio-page .cs-preview-bar label{display:flex;align-items:center;gap:3px;font-size:11px;white-space:nowrap;}
+#code-studio-page .cs-preview-bar input[type=checkbox]{width:14px!important;min-height:14px!important;padding:0!important;}
+#code-studio-page .cs-preview-note{font-size:11px;color:var(--muted);padding:3px 8px;overflow-wrap:anywhere;}
+#code-studio-page #cs-preview-panel iframe{flex:1 1 0;width:100%;min-height:0;border:0;background:white;}
+
+/* NEXUS_LIVE_SERVER_V1 */
+#code-studio-page #cs-server-open{width:auto!important;min-width:85px!important;font-size:12px!important;padding:4px 8px!important;}
+#cs-server-panel{display:flex;flex:1 1 0;min-height:150px;min-width:0;flex-direction:column;border-top:1px solid var(--line);overflow:hidden;}
+#cs-server-panel[hidden]{display:none!important;}
+#cs-server-panel iframe{flex:1 1 0;width:100%;min-height:0;border:0;background:white;}
+#cs-server-panel input{flex:1;min-width:90px;max-width:100%;}
+
+
+/* NEXUS_WORKSPACE_LAYOUT_V1 */
+#code-studio-page .cs-workspace-bar{display:flex;align-items:center;gap:5px;flex:none;padding:5px 8px;border-bottom:1px solid var(--line);background:var(--side);}
+#code-studio-page .cs-workspace-bar button{min-height:28px;font-size:12px;white-space:nowrap;}
+#code-studio-page .cs-workspace-bar button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);}
+#code-studio-page .cs-workspace-terminal{margin-left:auto;}
+#code-studio-page .cs-workspace-area{display:grid;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+#code-studio-page .cs-workspace-editor,#code-studio-page .cs-workspace-preview{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;}
+#code-studio-page .cs-workspace-area[data-mode=editor] .cs-workspace-preview,#code-studio-page .cs-workspace-area[data-mode=preview] .cs-workspace-editor{display:none!important;}
+#code-studio-page .cs-workspace-area[data-mode=split]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+#code-studio-page .cs-workspace-area[data-mode=split] .cs-workspace-preview{border-left:1px solid var(--line);}
+#code-studio-page #cs-server-panel,#code-studio-page #cs-preview-panel{min-height:0!important;border-top:0;}
+#code-studio-page .cs-preview-bar{gap:5px;padding:6px;}
+#code-studio-page .cs-preview-bar button{white-space:nowrap;}
+#code-studio-page .cs-preview-note{padding:5px 8px;}
+#code-studio-page .cs-output.cs-terminal-collapsed{flex:0 0 auto!important;}
+
+
+/* NEXUS_LIVE_EDIT_V2 */
+#code-studio-page .cs-preview-bar label{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;}
+#code-studio-page .cs-preview-bar label input{width:14px!important;min-height:14px!important;padding:0!important;}
+#code-studio-page .cs-workspace-area[data-mode=split]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+#code-studio-page.cs-fullscreen-active .cs-layout{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;}
+
+
+/* NEXUS_UI_POLISH_V1 */
+#code-studio-page .cs-header{min-height:46px!important;padding:4px 8px!important;gap:8px!important}
+#code-studio-page .cs-header h2{font-size:16px!important;letter-spacing:-.2px;margin:0!important}
+#code-studio-page .cs-header .cs-actions{gap:5px!important;flex-wrap:wrap!important;justify-content:flex-end}
+#code-studio-page .cs-header .cs-actions button{height:32px!important;min-height:32px!important;border-radius:6px!important}
+#code-studio-page .cs-header .cs-actions button.cs-toolbar-btn{width:32px!important;min-width:32px!important}
+#code-studio-page .cs-layout{border-radius:5px!important;box-shadow:none!important}
+#code-studio-page .cs-pane{gap:8px!important;padding:10px!important}
+#code-studio-page .cs-explorer h3,#code-studio-page .cs-assistant h3{font-size:12px!important;letter-spacing:.035em}
+#code-studio-page .cs-workspace-bar{padding:4px 7px!important;gap:4px!important;min-height:35px;flex-wrap:wrap}
+#code-studio-page .cs-workspace-bar button{min-height:27px!important;padding:3px 9px!important;border-radius:4px!important;font-size:11px!important;background:transparent!important}
+#code-studio-page .cs-workspace-bar button[aria-pressed=true]{background:var(--hover,var(--panel))!important;border-color:var(--accent)!important;color:var(--accent)!important}
+#code-studio-page .cs-workspace-bar .cs-polish-side{border-color:var(--line)!important}
+#code-studio-page .cs-workspace-terminal{margin-left:0!important}
+#code-studio-page .cs-workspace-bar .cs-polish-side:nth-last-child(2){margin-left:auto}
+#code-studio-page #cs-tabs{min-height:30px!important}
+#code-studio-page #cs-active-file{padding:4px 10px!important;opacity:.85}
+#code-studio-page .cs-output,#code-studio-page.cs-fullscreen-active .cs-output{flex-basis:min(var(--cs-terminal-height,180px),40%)!important}
+#code-studio-page .cs-center .cs-output.cs-terminal-collapsed,#code-studio-page.cs-fullscreen-active .cs-center .cs-output.cs-terminal-collapsed{flex:0 0 auto!important;height:auto!important;max-height:36px!important}
+#code-studio-page .cs-output #cs-output[hidden],#code-studio-page .cs-terminal-resize[hidden],#code-studio-page .cs-output.cs-terminal-collapsed :is(#cs-output,.cs-command-row,.cs-terminal-input-row){display:none!important}
+#code-studio-page .cs-term-header{padding:2px 8px!important;min-height:30px}
+#code-studio-page .cs-terminal-resize{height:4px!important}
+#code-studio-page .cs-command-row{padding:3px 10px!important}
+#code-studio-page .cs-history-bar{gap:5px!important}
+#code-studio-page .cs-compose{padding-top:6px}
+#code-studio-page #cs-prompt{min-height:90px!important;font-size:13px!important;line-height:1.5!important}
+#code-studio-page .cs-preview-bar,#code-studio-page .cs-polish-route{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:6px 8px;flex:none;background:var(--side)}
+#code-studio-page .cs-polish-route{border-top:1px solid var(--line)}
+#code-studio-page .cs-polish-route input{flex:1 1 100px;min-width:60px!important;width:0}
+#code-studio-page .cs-preview-bar select{flex:1 1 95px;min-width:85px!important;width:0}
+#code-studio-page .cs-preview-bar button,#code-studio-page .cs-polish-route button{white-space:nowrap;font-size:11px!important;min-height:28px!important}
+#code-studio-page .cs-polish-start:not(:disabled){color:#68c991!important;border-color:#397b54!important}
+#code-studio-page .cs-polish-stop:not(:disabled){color:#ef9292!important;border-color:#9b5050!important}
+#code-studio-page .cs-preview-note{padding:5px 8px!important;border-bottom:1px solid var(--line)}
+#code-studio-page .cs-layout.cs-hide-left :is(.cs-explorer,#cs-resize-left),#code-studio-page .cs-layout.cs-hide-right :is(.cs-assistant,#cs-resize-right){display:none!important}
+@media(min-width:1001px){
+#code-studio-page .cs-layout.cs-hide-left{grid-template-columns:minmax(0,1fr) 5px minmax(0,var(--cs-right))!important}
+#code-studio-page .cs-layout.cs-hide-right{grid-template-columns:minmax(0,var(--cs-left)) 5px minmax(0,1fr)!important}
+#code-studio-page .cs-layout.cs-hide-left.cs-hide-right{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:1000px){#code-studio-page .cs-layout.cs-hide-left{grid-template-columns:minmax(0,1fr)!important}}
+
+/* NEXUS_BRAND_WATERMARK_V1 */
+
+#code-studio-page #cs-monaco {
+    position: relative;
+    isolation: isolate;
+}
+
+#code-studio-page #cs-monaco::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/static/images/search-ai-logo.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: min(55%, 340px) auto;
+    opacity: 0.065;
+    pointer-events: none;
+    z-index: 5;
+}
+
+body.dark #code-studio-page #cs-monaco::after {
+    opacity: 0.09;
+}
+
+#code-studio-page #cs-editor {
+    background-image: url("/static/images/search-ai-logo.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: min(55%, 340px) auto !important;
+    background-blend-mode: soft-light;
+}
+
+
+/* NEXUS_THEME_SYNC_V1 */
+
+#code-studio-page.nexus-light .cs-header .cs-actions button {
+    background: #ffffff !important;
+    color: #243047 !important;
+    border-color: #d6dce7 !important;
+}
+
+#code-studio-page.nexus-light .cs-header .cs-actions button:hover {
+    background: #eee9ff !important;
+    border-color: #9375ec !important;
+}
+
+#code-studio-page.nexus-light #cs-editor {
+    background-color: #ffffff !important;
+    color: #202735 !important;
+}
+
+#code-studio-page #cs-monaco::after {
+    background-size: min(65%, 480px) auto !important;
+    pointer-events: none !important;
+}
+
+#code-studio-page.nexus-light #cs-monaco::after {
+    opacity: 0.10 !important;
+}
+
+#code-studio-page.nexus-dark #cs-monaco::after {
+    opacity: 0.12 !important;
+}
+
+#code-studio-page #cs-editor {
+    background-size: min(65%, 480px) auto !important;
+}
+
+
+/* NEXUS_AUTONOMOUS_AGENT_V1 */
+.cs-agent-progress:not([hidden]){display:grid;gap:8px;padding:10px;border:1px solid #8b72d977;border-radius:8px;margin:8px 0;font-size:12px;}
+.cs-agent-progress progress{width:100%;height:6px;accent-color:#9274ef;}
+.cs-agent-progress button{justify-self:end;padding:5px 10px;}
+
+/* NEXUS_AUTO_TEST_V1 */
+.cs-auto-report:not([hidden]){max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px monospace;border:1px solid #8885;padding:8px;margin:0;}
+
+/* NEXUS_VISUAL_DEBUGGER_V1 */
+#code-studio-page .cs-breakpoint-dot{background:radial-gradient(circle,#ef4444 0 5px,transparent 6px);cursor:pointer;}
+#code-studio-page .cs-debug-paused-line{background:rgba(234,179,8,.22);border-left:2px solid #eab308;}
+#code-studio-page .cs-visual-debug{border:1px solid var(--line);padding:8px;margin:4px;max-height:240px;overflow:auto;font-size:12px;}
+#code-studio-page .cs-visual-debug[hidden]{display:none!important;}
+#code-studio-page .cs-visual-debug pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;}
+#code-studio-page .cs-visual-debug button{margin:4px;padding:4px 8px;}
+
+/* NEXUS_ASSISTANT_UI_FIX_V1 */
+
+#code-studio-page .cs-assistant {
+    padding: 14px !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+}
+
+#code-studio-page .cs-assistant label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    padding: 8px 10px !important;
+    box-sizing: border-box !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    cursor: pointer;
+}
+
+#workspace #code-studio-page .cs-assistant input[type="checkbox"] {
+    appearance: auto !important;
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+    max-width: 15px !important;
+    max-height: 15px !important;
+    flex: 0 0 15px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    accent-color: #9274ef !important;
+    cursor: pointer;
+}
+
+#code-studio-page .cs-assistant label span {
+    flex: 1 !important;
+    min-width: 0 !important;
+    text-align: left !important;
+    font-size: 12px !important;
+}
+
+#code-studio-page #cs-auto-test-label {
+    min-height: 36px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    border-radius: 7px !important;
+}
+
+#code-studio-page .cs-history-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px !important;
+    margin: 0 !important;
+}
+
+#code-studio-page .cs-history-bar select {
+    grid-column: 1 / -1;
+    min-height: 32px !important;
+    width: 100% !important;
+}
+
+#code-studio-page .cs-history-bar button {
+    min-height: 30px !important;
+    font-size: 11px !important;
+}
+
+#code-studio-page #cs-mode {
+    min-height: 34px !important;
+    font-size: 12px !important;
+}
+
+#code-studio-page .cs-assistant .hint {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+}
+
+#code-studio-page .cs-assistant .cs-compose {
+    padding: 10px !important;
+    border-radius: 12px !important;
+}
+
+#workspace #code-studio-page .cs-assistant #cs-prompt {
+    height: 95px !important;
+    min-height: 95px !important;
+    max-height: 140px !important;
+    padding: 5px !important;
+    margin: 0 0 32px !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+}
+
+#code-studio-page .cs-assistant #cs-generate {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 8px !important;
+}
+
+#code-studio-page .cs-header .cs-actions button:not(.cs-toolbar-btn) {
+    font-size: 12px !important;
+    width: auto !important;
+    min-width: 34px !important;
+    padding: 0 9px !important;
+    white-space: nowrap !important;
+}
+
+
+/* NEXUS_FINAL_UI_FIX_V2 */
+
+/* Restore missing toolbar button labels */
+html body #code-studio-page .cs-header .cs-actions button:not(.cs-toolbar-btn) {
+    font-size: 12px !important;
+    width: auto !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+/* Compact AI assistant */
+html body #code-studio-page .cs-assistant {
+    padding: 10px !important;
+    gap: 8px !important;
+}
+
+/* Fix autocomplete and auto-test alignment */
+html body #code-studio-page .cs-assistant > label {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 32px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    flex-shrink: 0 !important;
+}
+
+/* Correct checkbox size */
+html body #code-studio-page .cs-assistant label input[type="checkbox"] {
+    appearance: auto !important;
+    display: inline-block !important;
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    max-width: 15px !important;
+    min-height: 15px !important;
+    max-height: 15px !important;
+    flex: 0 0 15px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    accent-color: #9274ef !important;
+    cursor: pointer !important;
+}
+
+html body #code-studio-page .cs-assistant label span {
+    flex: 1 !important;
+    width: auto !important;
+    text-align: left !important;
+    white-space: normal !important;
+}
+
+/* Compact auto-test box */
+html body #code-studio-page #cs-auto-test-label {
+    min-height: 34px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+}
+
+/* History buttons */
+html body #code-studio-page .cs-history-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px !important;
+    margin: 0 !important;
+}
+
+html body #code-studio-page .cs-history-bar select {
+    grid-column: 1 / -1;
+    min-height: 32px !important;
+}
+
+html body #code-studio-page .cs-history-bar button {
+    height: 30px !important;
+    min-height: 30px !important;
+    font-size: 11px !important;
+    padding: 3px 6px !important;
+}
+
+/* Compact prompt box */
+html body #code-studio-page .cs-assistant #cs-prompt {
+    height: 90px !important;
+    min-height: 90px !important;
+    max-height: 90px !important;
+    margin-bottom: 34px !important;
+    font-size: 12px !important;
+}
+
+/* Preserve full logo without cropping */
+html body #code-studio-page #cs-monaco::after {
+    inset: 20px !important;
+    background-size: contain !important;
+    background-position: center !important;
+    opacity: 0.07 !important;
+    pointer-events: none !important;
+}
+
+html body #code-studio-page #cs-editor {
+    background-size: auto 75% !important;
+}
+

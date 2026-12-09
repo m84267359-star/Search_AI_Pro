@@ -25,6 +25,7 @@ class UITester:
 
         issues = []
 
+
         layout = result["layout"]
 
         if layout["horizontal_overflow"]:
