@@ -12,8 +12,8 @@
 <!-- MERMAID_UPGRADE_V1 -->
 <script src="/static/vendor/mermaid/mermaid.min.js"></script>
 
-<!-- BRAND_LOGO_V3 --><link rel="icon" type="image/png" href="/static/images/search-ai-logo.png?v=3"><link rel="stylesheet" href="/static/workspace_ui.css?v=5"><link rel="stylesheet" href="/static/website_testing.css?v=35"><link rel="stylesheet" href="/static/workflow/workflow.css?v=1"><link rel="stylesheet" href="/static/job_agent.css?v=2"><link rel="stylesheet" href="/static/code_studio.css?v=local-runner-1"></head><body class="dark">
-<div id="auth" class="auth"><div class="auth-card"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><h1 id="auth-title">Welcome back</h1><p>Multi-Agent AI Research and Workflow Automation Platform</p><form id="auth-form"><input id="email" type="email" autocomplete="email" placeholder="Email address" required><input id="password" type="password" minlength="12" autocomplete="current-password" placeholder="Agentic Nexus password" required><button id="auth-submit">Sign in</button></form>
+<!-- BRAND_LOGO_V3 --><link rel="icon" type="image/png" href="/static/images/search-ai-logo.png?v=3"><link rel="stylesheet" href="/static/workspace_ui.css?v=welcome-5"><link rel="stylesheet" href="/static/website_testing.css?v=35"><link rel="stylesheet" href="/static/workflow/workflow.css?v=1"><link rel="stylesheet" href="/static/job_agent.css?v=2"><link rel="stylesheet" href="/static/code_studio.css?v=local-runner-1"></head><body class="dark">
+<div id="auth" class="auth" data-nx-stage="welcome"><div class="auth-card"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><h1 id="auth-title">Welcome back</h1><p>Multi-Agent AI Research and Workflow Automation Platform</p><form id="auth-form"><input id="email" type="email" autocomplete="email" placeholder="Email address" required><input id="password" type="password" minlength="12" autocomplete="current-password" placeholder="Agentic Nexus password" required><button id="auth-submit">Sign in</button></form>
 <!-- NEXUS_MIXED_LOGIN_V4 -->
 <div class="nexus-google-panel"><p class="nexus-auth-divider">or</p>
 {% if google_login_enabled() %}
@@ -24,7 +24,51 @@
 </div>
 
 
-<button type="button" id="toggle-auth" hidden inert tabindex="-1" aria-hidden="true"></button>{% if google_login_enabled() %}<a class="nexus-create-account" href="/auth/google/register">Create an account</a>{% endif %}<p id="auth-error" class="error"></p></div></div>
+<button type="button" id="toggle-auth" hidden inert tabindex="-1" aria-hidden="true"></button>{% if google_login_enabled() %}<a class="nexus-create-account" href="/auth/google/register">Create an account</a>{% endif %}<p id="auth-error" class="error"></p>
+
+</div><!-- NEXUS_WELCOME_V1 --><section class="auth-card nx-welcome" id="nx-welcome" aria-labelledby="nx-welcome-title"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt="Agentic Nexus logo"></div><h1 id="nx-welcome-title">Welcome to Agentic Nexus</h1><p class="nx-subtitle">Multi-Agent AI Research and Workflow Automation Platform</p><section class="nx-owner">
+<div class="nx-welcome-owner-head"
+     style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+    
+
+
+<img src="/static/images/nexus_owner_profile.jpg?v=2"
+     alt="Manish Kumawat"
+     width="92"
+     height="92"
+     style="width:92px;height:92px;
+     object-fit:cover;
+     border-radius:50%;
+     border:2px solid #a78bfa;
+     padding:3px;
+     background:#211b32;
+     box-shadow:0 0 20px #a78bfa30;">
+
+
+
+    <div style="min-width:0;flex:1">
+        <h2 style="margin:0 0 5px;font-size:20px!important">
+            Manish Kumawat
+        </h2>
+        <p style="font-size:12px;line-height:1.5;margin:0">
+            AI Engineer &middot; Platform Owner &amp; Developer
+        </p>
+    </div>
+</div>
+<div class="nx-contact"><a href="tel:+919352740324" aria-label="Call platform owner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2.1l-1.3 1.3a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg><span>+91 9352740324</span></a><a href="mailto:manish.kumawat.cs91@gmail.com" aria-label="Email platform owner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>manish.kumawat.cs91@gmail.com</span></a></div></section><button type="button" id="nx-continue" class="primary">Continue <span aria-hidden="true">&rarr;</span></button>
+<div class="nx-secure-access">
+    <svg viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="1.7"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+        <path d="m9 12 2 2 4-4"/>
+    </svg>
+    <span>Secure &amp; Owner-Authorized Access</span>
+</div>
+<footer>&copy; 2026 Agentic Nexus. All rights reserved.</footer></section></div>
 <div id="workspace" hidden><aside class="sidebar"><div class="brand"><img class="brand-logo-v3" src="/static/images/search-ai-logo.png" alt=""></div><button id="new-chat" class="primary">＋ New chat</button><input id="chat-filter" placeholder="⌕ Search chats and messages"><div class="side-label">YOUR CONVERSATIONS</div><div id="chat-list" class="chat-list"></div><div class="side-bottom"><div class="side-label">WORKSPACE</div><button id="scheduler-tab" type="button">◷ Workflow Scheduler</button>
 <button id="workflow-builder-tab" type="button">
     &#8644; Workflow Builder
@@ -354,4 +398,4 @@
 <section id="usage-page" class="page panel" hidden><h2>API usage & estimated cost</h2><div class="stats" id="usage-stats"></div><p class="hint">Token-based estimates only; live web search and other tool charges are not included. Check your OpenAI billing dashboard for actual costs.</p></section>
 <section id="admin-page" class="page panel" hidden><h2>Admin dashboard</h2><div class="stats" id="admin-stats"></div><p class="hint">Admin access is controlled by the ADMIN_EMAIL configured before registration.</p></section>
 <section id="settings-page" class="page panel" hidden><h2>Settings</h2><section id="nexus-owner-settings" hidden style="padding:16px;border:1px solid #7776;border-radius:12px;margin:12px 0 20px"><h3>Owner Authentication</h3><p>Set up or view your mobile Authenticator protection.</p><a class="primary" href="/auth/owner/manage" style="display:inline-block;padding:10px 14px;border-radius:8px;text-decoration:none">Manage owner authentication</a></section><label>AI model<select id="model"></select></label><label>Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Custom AI instructions<textarea id="instructions" rows="5" maxlength="2000" placeholder="How should Agentic Nexus respond?"></textarea></label><button id="save-settings" class="primary">Save settings</button><hr><h3>AI Memory</h3><label><input type="checkbox" id="memory-enabled"> Enable memory</label><p class="hint">Saved memories may be sent to Gemini. Do not store passwords or secrets.</p><div id="memory-list"></div><label>Add memory<textarea id="memory-new" maxlength="500" rows="2"></textarea></label><button type="button" id="memory-add">Add memory</button> <button type="button" id="memory-clear" class="danger">Clear memories</button><hr><h3>Privacy & history</h3><button id="delete-all" class="danger">Delete all my conversations</button><p class="hint">Your uploaded documents are managed separately on the Documents page.</p></section>
-<div id="toast" role="status"></div></main></div><script src="/static/vendor/plotly.min.js"></script><script src="/static/email_missing_fields.js"></script><script src="/static/email_agent.js"></script><script src="/static/delivery_format.js"></script><script src="/static/agent_delivery.js"></script><script src="/static/app.js?v=shared-totp-5"></script><script src="/static/workflow/node_editor.js?v=1"></script><script src="/static/workflow/builder.js?v=1"></script><script src="/static/workspace_ui.js?v=3"></script><script defer src="/static/website_testing.js?v=35"></script><script defer src="/static/job_agent.js?v=2"></script><script defer src="/static/code_studio.js?v=local-runner-1"></script></body></html>
+<div id="toast" role="status"></div></main></div><script src="/static/vendor/plotly.min.js"></script><script src="/static/email_missing_fields.js"></script><script src="/static/email_agent.js"></script><script src="/static/delivery_format.js"></script><script src="/static/agent_delivery.js"></script><script src="/static/app.js?v=welcome-1"></script><script src="/static/workflow/node_editor.js?v=1"></script><script src="/static/workflow/builder.js?v=1"></script><script src="/static/workspace_ui.js?v=3"></script><script defer src="/static/website_testing.js?v=35"></script><script defer src="/static/job_agent.js?v=2"></script><script defer src="/static/code_studio.js?v=local-runner-1"></script></body></html>

@@ -1154,3 +1154,194 @@
 #workflow-builder-page .wf-flow-node.wf-selected {outline-color:#a78bfa;}
 @media(pointer:coarse){#workflow-builder-page .wf-library-node,#workflow-builder-page .wf-storage-actions button {min-height:44px;}#workflow-builder-page .wf-library-search,#workflow-builder-page .wf-config-panel input,#workflow-builder-page .wf-config-panel select,#workflow-builder-page .wf-config-panel textarea {font-size:16px;}}
 @media(prefers-reduced-motion:reduce){#workflow-builder-page .wf-node-state {animation:none!important;}}
+
+/* NEXUS_WORKFLOW_WORKSPACE_FULLSCREEN_V2 */
+/* Keep the actual workspace and all its existing handlers in place. */
+html.wf-workspace-fullscreen-active #workspace > .sidebar,
+html.wf-workspace-fullscreen-active #workspace > main > header {
+    visibility: hidden;
+}
+html.wf-workspace-fullscreen-active #workspace main > #workflow-builder-page.wf-workspace-fullscreen:not([hidden]) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9000;
+    width: 100% !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border-radius: 0 !important;
+    overflow: auto !important;
+    background: var(--bg, #111827) !important;
+    color: var(--text, #e5e7eb);
+    box-sizing: border-box;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout {
+    height: 100%; min-height: 0; align-items: stretch;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-editor {
+    height: 100%; min-height: 0; overflow: auto;
+    overscroll-behavior: contain;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-toolbar {
+    position: sticky; top: 0; z-index: 12;
+    flex: 0 0 auto; background: var(--panel, #172033);
+}
+#workflow-builder-page.wf-workspace-fullscreen #wf-canvas {
+    flex: 1 0 300px !important;
+    min-height: 300px !important; height: auto !important;
+    max-height: none !important;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-statusbar { flex: 0 0 auto; }
+#workflow-builder-page.wf-workspace-fullscreen .wf-run-result {
+    flex: 0 0 auto; max-height: 35dvh; overflow: auto;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout:not(.wf-responsive-compact) > .wf-library,
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout:not(.wf-responsive-compact) > .wf-properties {
+    position: relative; top: 0; height: 100%; max-height: 100%;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-responsive-compact > .wf-library,
+#workflow-builder-page.wf-workspace-fullscreen .wf-responsive-compact > .wf-properties {
+    top: 8px; bottom: 8px; z-index: 40;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-responsive-compact > .wf-mobile-close { top: 14px; }
+#workflow-builder-page .wf-workspace-fullscreen-toggle[aria-pressed="true"] {
+    border-color: #8b5cf6; color: var(--text, #e5e7eb);
+}
+/* Toast and independent Stop control stay above the workspace. */
+html.wf-workspace-fullscreen-active #toast { z-index: 10001 !important; }
+
+/* NEXUS_WORKFLOW_FULLSCREEN_DESIGN_V3 */
+html.wf-workspace-fullscreen-active #workspace main > #workflow-builder-page.wf-workspace-fullscreen:not([hidden]) {
+    display:flex !important; flex-direction:column; gap:8px;
+    padding:10px !important; overflow:hidden !important;
+    background:var(--bg,#101827) !important;
+}
+#workflow-builder-page.wf-workspace-fullscreen > .wf-toolbar {
+    position:relative; top:auto; flex:0 0 auto; display:flex;
+    flex-direction:column; align-items:stretch; gap:7px;
+    padding:8px 10px; border:1px solid var(--border,#334155);
+    border-radius:8px; max-height:42dvh; overflow:auto;
+    background:var(--panel,#171f2e);
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-fullscreen-heading {
+    display:flex; align-items:center; gap:8px; font-size:15px; font-weight:650;
+}
+#workflow-builder-page:not(.wf-workspace-fullscreen) .wf-fullscreen-heading,
+#workflow-builder-page:not(.wf-workspace-fullscreen) .wf-fullscreen-search,
+#workflow-builder-page.wf-workspace-fullscreen .wf-canvas-fullscreen-toggle {display:none !important;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-panel-controls {padding:0;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions {gap:5px; padding:0;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button {min-height:30px;padding:5px 9px;font-size:12px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout {flex:1 1 0; height:auto; min-height:0; gap:8px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-editor {min-height:0; height:100%; border-radius:8px;}
+#workflow-builder-page.wf-workspace-fullscreen #wf-canvas {
+    flex:1 0 180px !important; min-height:180px !important;
+    background-image:radial-gradient(rgba(128,128,128,.24) 1px,transparent 1px) !important;
+    background-size:18px 18px !important; background-position:0 0 !important;
+    background-repeat:repeat !important; background-color:var(--bg,#101827) !important;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-view-tools {gap:4px;top:8px;left:8px;right:8px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-view-tools button {padding:5px 8px;min-height:28px;font-size:12px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-library,
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-properties {border-radius:8px;padding:12px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library > .hint {display:none;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library-node {padding:8px 10px;margin:4px 0;min-height:30px;font-size:12px;border-radius:6px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-statusbar {padding:7px 10px;font-size:12px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-minimap {width:120px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-responsive-compact > .wf-library,
+#workflow-builder-page.wf-workspace-fullscreen .wf-responsive-compact > .wf-properties {padding-top:48px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-fullscreen-search-hidden {display:none !important;}
+@media(pointer:coarse) {
+    #workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button,
+    #workflow-builder-page.wf-workspace-fullscreen .wf-library-node,
+    #workflow-builder-page.wf-workspace-fullscreen .wf-view-tools button {min-height:44px;}
+}
+
+/* NEXUS_WORKFLOW_FULLSCREEN_REFERENCE_V4 */
+#workflow-builder-page.wf-workspace-fullscreen {
+    --wf-fs-panel:#171f2e; --wf-fs-canvas:#101827;
+    --wf-fs-button:#202a3b; --wf-fs-border:#334155;
+    --wf-fs-text:#e2e8f0; --wf-fs-muted:#94a3b8;
+}
+body.light #workflow-builder-page.wf-workspace-fullscreen {
+    --wf-fs-panel:#f8fafc; --wf-fs-canvas:#edf2f9;
+    --wf-fs-button:#fff; --wf-fs-border:#cbd5e1;
+    --wf-fs-text:#1e293b; --wf-fs-muted:#475569;
+}
+html.wf-workspace-fullscreen-active #workspace main > #workflow-builder-page.wf-workspace-fullscreen:not([hidden]) {
+    background:var(--wf-fs-canvas)!important; color:var(--wf-fs-text);
+    padding:8px!important; gap:8px;
+}
+#workflow-builder-page.wf-workspace-fullscreen > .wf-toolbar {
+    display:grid; grid-template-columns:auto minmax(0,1fr);
+    align-items:center; gap:6px 14px; padding:7px 10px;
+    background:var(--wf-fs-panel); border-color:var(--wf-fs-border);
+    overflow:auto; max-height:42dvh;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-fullscreen-heading {
+    font-size:15px; white-space:nowrap; color:var(--wf-fs-text);
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-fullscreen-heading::before {
+    content:'⇄'; color:#a78bfa; font-size:20px; line-height:1;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-panel-controls {gap:6px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-saved-title {font-size:13px; font-weight:600;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-description,
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions {grid-column:1/-1;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions {gap:5px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button,
+#workflow-builder-page.wf-workspace-fullscreen .wf-panel-controls button,
+#workflow-builder-page.wf-workspace-fullscreen .wf-more-actions summary,
+#workflow-builder-page.wf-workspace-fullscreen .wf-view-tools button {
+    border-radius:5px; border-color:var(--wf-fs-border); background:var(--wf-fs-button);
+    color:var(--wf-fs-text); min-height:28px; padding:4px 8px; font-size:12px; line-height:1.2;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button[data-wf-reference-label] {font-size:0;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button[data-wf-reference-label]::after {
+    content:attr(data-wf-reference-label); font-size:12px;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button.wf-reference-save {background:#6045bc;color:white;border-color:#8b5cf6;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button.wf-reference-run {background:#15803d;color:white;border-color:#22c55e;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-saved-select {flex:0 1 160px;min-height:28px;font-size:12px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout:not(.wf-responsive-compact):not(.wf-hide-left):not(.wf-hide-right) {
+    grid-template-columns:clamp(180px,18.4%,300px) minmax(0,1fr) clamp(190px,19.6%,320px)!important;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-library,
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-properties,
+#workflow-builder-page.wf-workspace-fullscreen .wf-layout > .wf-editor {
+    background:var(--wf-fs-panel); border-color:var(--wf-fs-border); color:var(--wf-fs-text);
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library h3,
+#workflow-builder-page.wf-workspace-fullscreen .wf-properties h3 {font-size:15px;margin:0 0 12px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library-search {
+    background:var(--wf-fs-canvas);color:var(--wf-fs-text);border-color:var(--wf-fs-border);
+    border-radius:5px; padding:7px 9px; margin:0 0 8px;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library-node {
+    display:flex;align-items:center;gap:8px;background:var(--wf-fs-button);
+    border:1px solid var(--wf-fs-border);border-radius:5px;padding:7px 9px;
+    min-height:30px;margin:4px 0;color:var(--wf-fs-text);font-size:12px;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library-node[data-library-type]::before {
+    content:'';width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:var(--wf-library-accent,#94a3b8);
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-library-node:hover {border-color:#8b5cf6;transform:none;}
+#workflow-builder-page.wf-workspace-fullscreen #wf-canvas {
+    background-color:var(--wf-fs-canvas)!important;
+    background-image:radial-gradient(#47556980 .9px,transparent .9px)!important;
+    background-size:16px 16px!important;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-flow-node {
+    background:var(--wf-fs-button);color:var(--wf-fs-text);border-radius:8px;
+    box-shadow:0 3px 9px #0002;
+}
+#workflow-builder-page.wf-workspace-fullscreen .wf-node-icon {background:transparent;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-node-title {font-size:15px;}
+#workflow-builder-page.wf-workspace-fullscreen .wf-node-subtitle {font-size:11px;color:var(--wf-fs-muted);}
+#workflow-builder-page.wf-workspace-fullscreen .wf-minimap {background:var(--wf-fs-panel);border-color:var(--wf-fs-border);}
+#workflow-builder-page.wf-workspace-fullscreen .wf-statusbar {background:var(--wf-fs-panel);color:var(--wf-fs-muted);}
+#workflow-builder-page.wf-workspace-fullscreen .wf-properties .wf-reference-node-editor {background:#6045bc;color:#fff;border:1px solid #8b5cf6;border-radius:5px;padding:8px;width:100%;}
+@media(max-width:700px){#workflow-builder-page.wf-workspace-fullscreen > .wf-toolbar {grid-template-columns:minmax(0,1fr);} }
+@media(pointer:coarse){#workflow-builder-page.wf-workspace-fullscreen .wf-storage-actions button,#workflow-builder-page.wf-workspace-fullscreen .wf-panel-controls button,#workflow-builder-page.wf-workspace-fullscreen .wf-view-tools button,#workflow-builder-page.wf-workspace-fullscreen .wf-library-node {min-height:44px;}}

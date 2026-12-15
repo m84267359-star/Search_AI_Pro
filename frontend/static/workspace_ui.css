@@ -6183,3 +6183,646 @@ button[data-agent-history] {
 }
 
 /* NEXUS_WATERMARK_V4_END */
+
+
+/* NEXUS_WELCOME_V1 */
+#auth[data-nx-stage="welcome"] > .auth-card:not(.nx-welcome),#auth[data-nx-stage="login"] > .nx-welcome{display:none!important}
+#auth .nx-welcome{width:min(590px,94vw);padding:clamp(22px,4vw,38px);text-align:center;margin:16px auto}
+#auth .nx-welcome .brand{margin:0 auto 8px}
+#auth .nx-welcome .brand .brand-logo-v3{width:132px;max-height:145px;object-fit:contain}
+#auth .nx-brand-name{font-size:clamp(24px,4vw,31px);font-weight:800;letter-spacing:.02em;color:#62d5ed;margin:4px 0 12px}
+#auth .nx-welcome h1{font-size:clamp(21px,3vw,26px);margin:0 0 8px}
+#auth .nx-welcome .nx-subtitle{font-size:14px;line-height:1.5;margin:0 0 20px}
+#auth .nx-owner{border:1px solid var(--line);border-radius:15px;padding:18px;background:var(--bg)}
+#auth .nx-owner p{margin:0;font-size:14px}
+#auth .nx-owner h2{font-size:25px;color:#a78bfa;margin:8px 0 10px}
+#auth .nx-role{display:inline-block;border:1px solid #a78bfa66;border-radius:20px;padding:5px 14px;font-size:13px}
+#auth .nx-contact{max-width:360px;margin-left:auto;margin-right:auto}
+#auth #nx-continue{width:100%;margin:20px 0 0;min-height:48px;font-size:16px}
+#auth .nx-next{font-size:13px;margin:12px 0 18px}
+#auth .nx-welcome footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;line-height:1.5}
+body.light #auth .nx-brand-name{color:#087b94}body.light #auth .nx-owner h2{color:#6743b5}body.light #auth .nx-contact svg{color:#6743b5}
+
+.nx-contact{display:grid;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #ffffff20;text-align:left}
+.nx-contact a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-width:0;font-size:14px;line-height:1.5}
+.nx-contact a span{min-width:0;overflow-wrap:anywhere}
+.nx-contact a:hover span{text-decoration:underline}
+.nx-contact svg,.nx-owner-icon svg{width:22px;height:22px;flex:none;color:#b29aff}
+.nx-contact a:focus-visible{outline:2px solid #a78bfa;outline-offset:4px;border-radius:4px}
+
+
+/* NEXUS_WELCOME_POLISH_V2: welcome-only layout */
+#auth .auth-card.nx-welcome {
+    width: min(620px, 94vw); padding: clamp(20px, 3.2vw, 34px);
+    margin: 18px auto; border: 1px solid #41485e; border-radius: 24px;
+    background: linear-gradient(150deg, #1b2032, #171c29);
+    box-shadow: 0 24px 72px #0004; color: #f4f5fc;
+}
+#auth .nx-welcome .brand { margin: 0 auto 6px; }
+#auth .nx-welcome .brand .brand-logo-v3 { width: 125px; height: 125px; max-height: 125px; }
+#auth .nx-welcome .nx-brand-name { font-size: clamp(25px, 4vw, 34px); line-height: 1.15; margin: 4px 0 14px; letter-spacing: .025em; color: #62d5ed; }
+#auth .nx-welcome h1 { font-size: clamp(21px, 3vw, 26px); line-height: 1.25; margin: 0 0 9px; }
+#auth .nx-welcome .nx-subtitle { color: #bec7da; font-size: 14px; line-height: 1.55; margin: 0 auto 22px; max-width: 480px; }
+#auth .nx-welcome .nx-owner { padding: 20px clamp(15px, 4vw, 30px); background: #131827; border: 1px solid #41485e; border-radius: 16px; }
+#auth .nx-welcome .nx-owner p { color: #c6ccdb; margin: 0; font-size: 15px; }
+#auth .nx-welcome .nx-owner h2 { color: #ad91ff; font-size: clamp(24px, 4vw, 29px); line-height: 1.25; margin: 8px 0 12px; }
+#auth .nx-welcome .nx-role { color: #f0ebff; border: 1px solid #8268ca; padding: 5px 18px; }
+#auth .nx-welcome .nx-contact { width: min(100%, 390px); margin: 18px auto 0; padding-top: 16px; gap: 12px; border-color: #41485e; }
+#auth .nx-welcome .nx-contact a { color: #f0f2fa; font-size: 15px; gap: 14px; }
+#auth .nx-welcome .nx-contact svg { color: #ad91ff; }
+#auth .nx-welcome #nx-continue { min-height: 52px; margin: 22px 0 0; border-radius: 12px; font-size: 17px; background: linear-gradient(105deg,#7659dc,#8a6bea); }
+#auth .nx-welcome #nx-continue:hover { background: #7457d3; }
+#auth .nx-welcome #nx-continue:focus-visible { outline: 2px solid #c4b2ff; outline-offset: 3px; }
+#auth .nx-welcome footer { color: #b7c0d3; margin-top: 22px; padding-top: 16px; font-size: 13px; border-color: #343c50; }
+@media (max-width: 480px) {
+    #auth .auth-card.nx-welcome { padding: 20px 16px; margin: 12px auto; }
+    #auth .nx-welcome .brand .brand-logo-v3 { width: 105px; height: 105px; }
+    #auth .nx-welcome .nx-contact a { font-size: 13px; gap: 10px; }
+    #auth .nx-welcome .nx-owner { padding: 16px 12px; }
+}
+
+
+
+/* NEXUS_COMPACT_WELCOME_V3 */
+
+#auth .auth-card.nx-welcome {
+    width: min(440px, calc(100% - 28px)) !important;
+    max-width: 440px !important;
+    padding: 24px 22px !important;
+    margin: 16px auto !important;
+    border-radius: 22px;
+}
+
+#auth .nx-welcome .brand .brand-logo-v3 {
+    width: 112px;
+    height: 112px;
+    max-height: 112px;
+}
+
+#auth .nx-welcome h1 {
+    font-size: 23px;
+    margin: 8px 0 10px;
+}
+
+#auth .nx-welcome .nx-subtitle {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+#auth .nx-welcome .nx-owner {
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 14px;
+}
+
+#auth .nx-welcome .nx-owner h2 {
+    font-size: 26px;
+}
+
+#auth .nx-welcome .nx-contact {
+    width: 100%;
+    margin-top: 15px;
+    padding-top: 15px;
+    gap: 10px;
+}
+
+#auth .nx-welcome .nx-contact a {
+    font-size: 14px;
+    gap: 12px;
+}
+
+#auth .nx-welcome .nx-contact a span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#auth .nx-welcome #nx-continue {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 18px;
+}
+
+#auth .nx-welcome footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    font-size: 12px;
+}
+
+@media (max-width: 480px) {
+    #auth .auth-card.nx-welcome {
+        width: calc(100% - 24px) !important;
+        padding: 20px 16px !important;
+    }
+
+    #auth .nx-welcome h1 {
+        font-size: 21px;
+    }
+
+    #auth .nx-welcome .nx-owner h2 {
+        font-size: 23px;
+    }
+
+    #auth .nx-welcome .nx-contact a {
+        font-size: 13px;
+        gap: 8px;
+    }
+}
+
+
+
+/* NEXUS_PREMIUM_WELCOME_V4 */
+
+#auth .auth-card.nx-welcome {
+    width: min(380px, calc(100% - 24px)) !important;
+    max-width: 380px !important;
+    padding: 24px 20px !important;
+    border-radius: 24px;
+    border: 1px solid #7460ac55;
+    background: linear-gradient(
+        155deg, #1c2033, #151925
+    );
+    box-shadow:
+        0 24px 70px #0005,
+        0 0 35px #8065e310;
+    animation: nxWelcomeIn .35s ease-out;
+}
+
+@keyframes nxWelcomeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#auth .nx-welcome .brand .brand-logo-v3 {
+    width: 96px !important;
+    height: 96px !important;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px #38bdf825);
+}
+
+#auth .nx-welcome h1 {
+    font-size: 21px !important;
+    letter-spacing: -.5px;
+    margin: 12px 0 8px !important;
+}
+
+#auth .nx-welcome .nx-subtitle {
+    font-size: 12px !important;
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0 auto 18px !important;
+}
+
+#auth .nx-welcome .nx-owner {
+    padding: 18px 14px !important;
+    background: #111522;
+    border: 1px solid #8370c040;
+    border-radius: 18px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#auth .nx-welcome .nx-owner:hover {
+    border-color: #a78bfa80;
+    box-shadow: 0 0 20px #8065e312;
+}
+
+#auth .nx-welcome .nx-owner > p {
+    font-size: 12px;
+    margin: 0 0 8px;
+}
+
+#auth .nx-welcome .nx-owner h2 {
+    font-size: 24px !important;
+    margin: 8px 0;
+    color: #b29aff;
+}
+
+#auth .nx-welcome .nx-role {
+    font-size: 12px;
+    padding: 5px 14px;
+    background: #8065e310;
+}
+
+#auth .nx-welcome .nx-contact {
+    width: 100% !important;
+    max-width: 100%;
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 12px;
+}
+
+#auth .nx-welcome .nx-contact a {
+    display: flex;
+    align-items: center;
+    font-size: 12px !important;
+    gap: 10px;
+    padding: 6px 4px;
+    border-radius: 9px;
+    transition: background .2s;
+    min-width: 0;
+}
+
+#auth .nx-welcome .nx-contact a:hover {
+    background: #a78bfa12;
+}
+
+#auth .nx-welcome .nx-contact svg {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    flex-shrink: 0;
+    background: #a78bfa12;
+    border-radius: 9px;
+    color: #b29aff;
+}
+
+#auth .nx-welcome .nx-contact span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#auth .nx-welcome #nx-continue {
+    min-height: 46px;
+    margin-top: 18px;
+    border-radius: 12px;
+    background: linear-gradient(
+        110deg, #7154d6, #9676ef
+    );
+    transition: transform .2s, box-shadow .2s;
+}
+
+#auth .nx-welcome #nx-continue:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px #8065e350;
+}
+
+#auth .nx-welcome #nx-continue:active {
+    transform: scale(.98);
+}
+
+#auth .nx-welcome #nx-continue:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 4px;
+}
+
+#auth .nx-welcome footer {
+    margin-top: 18px !important;
+    padding-top: 13px !important;
+    font-size: 11px !important;
+}
+
+@media (max-width: 400px) {
+    #auth .auth-card.nx-welcome {
+        width: calc(100% - 20px) !important;
+        padding: 20px 14px !important;
+    }
+
+    #auth .nx-welcome h1 {
+        font-size: 19px !important;
+    }
+
+    #auth .nx-welcome .nx-owner {
+        padding: 14px 10px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #auth .nx-welcome,
+    #auth .nx-welcome * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+
+
+/* NEXUS_FINAL_PREMIUM_WELCOME_V5 */
+
+#auth[data-nx-stage="welcome"] {
+    background:
+        radial-gradient(
+            ellipse at 25% 15%,
+            #8065e31c,
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 85% 85%,
+            #38bdf80a,
+            transparent 40%
+        ),
+        #11141d;
+}
+
+#auth .auth-card.nx-welcome {
+    border: 1px solid #a78bfa38;
+    background: linear-gradient(
+        155deg,
+        #1c2031,
+        #151925
+    );
+    box-shadow:
+        0 24px 80px #0006,
+        0 0 45px #8065e30c,
+        inset 0 1px 0 #ffffff08;
+}
+
+#auth .nx-welcome h1 {
+    font-weight: 750;
+    letter-spacing: -.6px;
+}
+
+#auth .nx-welcome .nx-owner {
+    background: linear-gradient(
+        145deg,
+        #151927,
+        #111521
+    );
+    border: 1px solid #a78bfa30;
+    box-shadow: inset 0 1px 0 #ffffff05;
+}
+
+#auth .nx-welcome .nx-welcome-owner-head img {
+    border-color: #b29aff !important;
+    box-shadow:
+        0 0 0 4px #a78bfa0c,
+        0 0 24px #8065e325 !important;
+    transition:
+        box-shadow .25s ease,
+        transform .25s ease;
+}
+
+#auth .nx-welcome .nx-welcome-owner-head h2 {
+    background: linear-gradient(
+        110deg,
+        #c4b5fd,
+        #a78bfa,
+        #9575ef
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 750;
+}
+
+#auth .nx-welcome .nx-welcome-owner-head p {
+    color: #b8c0d4;
+    line-height: 1.6;
+}
+
+#auth .nx-welcome .nx-contact {
+    gap: 8px;
+}
+
+#auth .nx-welcome .nx-contact a {
+    border: 1px solid transparent;
+    padding: 7px 6px;
+    transition:
+        background .2s ease,
+        border-color .2s ease;
+}
+
+#auth .nx-welcome .nx-contact svg {
+    background: #a78bfa12;
+    border: 1px solid #a78bfa18;
+    transition:
+        background .2s ease,
+        color .2s ease;
+}
+
+#auth .nx-welcome #nx-continue {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    background: linear-gradient(
+        110deg,
+        #7455d8,
+        #9272ed
+    );
+    border: 1px solid #ffffff15;
+    box-shadow: 0 6px 18px #8065e326;
+    font-weight: 750;
+}
+
+#auth .nx-welcome #nx-continue span {
+    display: inline-block;
+    transition: transform .2s ease;
+}
+
+#auth .nx-welcome #nx-continue:active {
+    transform: scale(.98);
+}
+
+#auth .nx-welcome .nx-secure-access {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    color: #b8c0d4;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 14px 0 0;
+}
+
+#auth .nx-welcome .nx-secure-access svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: #b29aff;
+}
+
+#auth .nx-welcome footer {
+    color: #aeb8cc;
+    letter-spacing: .05px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #auth .nx-welcome .nx-welcome-owner-head img:hover {
+        transform: scale(1.04);
+        box-shadow:
+            0 0 0 5px #a78bfa15,
+            0 0 30px #8065e345 !important;
+    }
+
+    #auth .nx-welcome .nx-contact a:hover {
+        background: #a78bfa0c;
+        border-color: #a78bfa25;
+    }
+
+    #auth .nx-welcome .nx-contact a:hover svg {
+        background: #a78bfa25;
+        color: #d8ccff;
+    }
+
+    #auth .nx-welcome #nx-continue:hover span {
+        transform: translateX(4px);
+    }
+}
+
+@media (max-width: 480px) {
+    #auth .auth-card.nx-welcome {
+        max-width: calc(100vw - 20px) !important;
+        padding: 20px 14px !important;
+        margin: 12px auto !important;
+    }
+
+    #auth .nx-welcome .nx-owner {
+        padding: 16px 10px !important;
+        min-width: 0;
+    }
+
+    #auth .nx-welcome .nx-contact a {
+        min-width: 0;
+        min-height: 44px;
+    }
+
+    #auth .nx-welcome .nx-contact a span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    #auth .nx-welcome .nx-secure-access {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #auth .nx-welcome,
+    #auth .nx-welcome * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+
+
+/* NEXUS_FINAL_SPACING_V6 */
+
+#auth .auth-card.nx-welcome {
+    padding: 22px 20px !important;
+    margin: 16px auto !important;
+    box-sizing: border-box;
+}
+
+#auth .nx-welcome .brand {
+    margin: 0 auto 6px !important;
+    padding: 0 !important;
+}
+
+#auth .nx-welcome h1 {
+    margin: 10px 0 7px !important;
+    line-height: 1.3;
+}
+
+#auth .nx-welcome .nx-subtitle {
+    margin: 0 auto 16px !important;
+    line-height: 1.5;
+}
+
+#auth .nx-welcome .nx-owner {
+    padding: 16px 14px !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+#auth .nx-welcome .nx-welcome-owner-head {
+    gap: 9px !important;
+    text-align: center !important;
+}
+
+#auth .nx-welcome .nx-welcome-owner-head h2 {
+    margin: 0 0 4px !important;
+    line-height: 1.3;
+}
+
+#auth .nx-welcome .nx-welcome-owner-head p {
+    margin: 0 !important;
+    line-height: 1.5;
+}
+
+#auth .nx-welcome .nx-contact {
+    width: 100% !important;
+    margin: 14px auto 0 !important;
+    padding-top: 10px !important;
+    gap: 4px !important;
+}
+
+#auth .nx-welcome .nx-contact a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px !important;
+    min-height: 44px;
+    padding: 5px 4px !important;
+    text-align: left;
+}
+
+#auth .nx-welcome .nx-contact svg {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px;
+}
+
+#auth .nx-welcome .nx-contact a span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+#auth .nx-welcome #nx-continue {
+    width: 100% !important;
+    min-height: 46px;
+    margin: 16px 0 0 !important;
+}
+
+#auth .nx-welcome .nx-secure-access {
+    margin: 11px 0 0 !important;
+    gap: 6px;
+    text-align: center;
+}
+
+#auth .nx-welcome footer {
+    margin: 14px 0 0 !important;
+    padding: 12px 0 0 !important;
+    line-height: 1.5;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+
+    #auth .auth-card.nx-welcome {
+        padding: 18px 14px !important;
+        margin: 10px auto !important;
+        max-width: calc(100vw - 20px) !important;
+    }
+
+    #auth .nx-welcome .nx-owner {
+        padding: 14px 10px !important;
+    }
+
+    #auth .nx-welcome .nx-subtitle {
+        margin-bottom: 14px !important;
+    }
+
+    #auth .nx-welcome .nx-contact a {
+        gap: 8px !important;
+    }
+}
+
+@media (max-height: 800px) {
+
+    #auth .auth-card.nx-welcome {
+        margin: 10px auto !important;
+        padding-top: 18px !important;
+        padding-bottom: 18px !important;
+    }
+
+    #auth .nx-welcome .brand .brand-logo-v3 {
+        width: 84px !important;
+        height: 84px !important;
+        object-fit: contain;
+    }
+}
