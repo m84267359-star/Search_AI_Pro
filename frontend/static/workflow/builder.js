@@ -2628,7 +2628,7 @@ document.getElementById('workflow-builder-tab')
         metadata.append(element('summary','Technical details'),element('p','Type: '+node.node_type,'hint'),element('p','ID: '+node.id.slice(0,8),'hint'));
         properties.append(label,metadata);
 
-        const detailButton = makeButton('Open Node Editor', () => nodeEditor.open(node.id));
+        const detailButton = makeButton('Open Node Editor', () => nodeEditor.open(node.id), 'wf-reference-node-editor');
         properties.append(detailButton);
         properties.append(element('p', multiSelected.size + ' node(s) selected. Ctrl/Shift-click to select more.', 'hint'));
         renderNodeConfig(node);
@@ -2691,9 +2691,7 @@ document.getElementById('workflow-builder-tab')
                 if (event.target.closest('.wf-port')) return;
                 event.stopPropagation();
                 if (!storageBusy) {
-                    if (document.fullscreenElement === canvas) {
-                        document.exitFullscreen().then(() => nodeEditor.open(node.id)).catch(() => toast('Exit full screen to edit.'));
-                    } else nodeEditor.open(node.id);
+                    nodeEditor.open(node.id);
                 }
             });
             el.style.left = node.position_x + 'px';
@@ -2982,10 +2980,127 @@ document.getElementById('workflow-builder-tab')
     tool('100%','Reset zoom and pan',resetView);tool('Fit','Fit all nodes',fitView);
     tool('Vertical','Arrange top to bottom',()=>autoArrangeNodes(false));
     tool('Horizontal','Arrange left to right',()=>autoArrangeNodes(true));
-    tool('Full screen','Toggle canvas full screen',async()=>{
-        try { if(document.fullscreenElement===canvas) await document.exitFullscreen(); else await canvas.requestFullscreen(); }
-        catch {toast('Full screen is unavailable.');}
+    // NEXUS_WORKFLOW_WORKSPACE_FULLSCREEN_V2
+    // Fullscreen the document, not the canvas: body-level dialogs, toast and
+    // the independent Stop control must remain available during execution.
+    const fullscreenRoot = document.documentElement;
+    const fullscreenWorkspace = document.getElementById('workspace');
+    let fullscreenOwned = false;
+    let fullscreenBusy = false;
+    // NEXUS_WORKFLOW_FULLSCREEN_DESIGN_V3
+    const fullscreenLayout = page.querySelector('.wf-layout');
+    const toolbarHome = toolbar.parentElement;
+    const toolbarNext = toolbar.nextSibling;
+    const fullscreenHeading = element('div','Workflow Builder','wf-fullscreen-heading');
+    toolbar.prepend(fullscreenHeading);
+    // Existing search may not be present in older library layouts.
+    const fullscreenLibrary = page.querySelector('.wf-library');
+    let fullscreenSearch = null;
+    if (!fullscreenLibrary.querySelector('.wf-library-search')) {
+        fullscreenSearch = element('input','','wf-library-search wf-fullscreen-search');
+        fullscreenSearch.type = 'search';
+        fullscreenSearch.placeholder = 'Search nodes...';
+        fullscreenSearch.setAttribute('aria-label','Search workflow nodes');
+        const firstItem = fullscreenLibrary.querySelector('.wf-library-node');
+        firstItem.parentElement.insertBefore(fullscreenSearch,firstItem);
+        fullscreenSearch.addEventListener('input',()=>{
+            const query = fullscreenSearch.value.trim().toLowerCase();
+            for (const item of fullscreenLibrary.querySelectorAll('.wf-library-node')) {
+                item.classList.toggle('wf-fullscreen-search-hidden',!item.textContent.toLowerCase().includes(query));
+            }
+        });
+    }
+    // NEXUS_WORKFLOW_FULLSCREEN_REFERENCE_V4
+    const referenceMoves = new Map();
+    function moveReferenceControl(control, target) {
+        if (!control || !target || referenceMoves.has(control)) return;
+        const anchor = document.createComment('workflow-control-home');
+        control.before(anchor);
+        referenceMoves.set(control, anchor);
+        target.append(control);
+    }
+    function syncReferenceLayout(active) {
+        if (active) {
+            const panelControls = toolbar.querySelector('.wf-panel-controls');
+            moveReferenceControl(toolbarFullscreen, panelControls);
+            for (const control of Array.from(actions.children)) {
+                if (control.tagName !== 'BUTTON') continue;
+                const label = control.textContent.trim();
+                if (['Pending Approval','Schedule Status'].includes(label)) {
+                    moveReferenceControl(control, moreBody);
+                }
+            }
+            const labels = new Map([[saveButton,'Save'],[arrangeButton,'Arrange'],[approvalButton,'Approvals']]);
+            for (const [control,label] of labels) control.dataset.wfReferenceLabel=label;
+            saveButton.classList.add('wf-reference-save');
+            runButton.classList.add('wf-reference-run');
+            for (const item of fullscreenLibrary.querySelectorAll('[data-library-type]')) {
+                const definition=types.find(type=>type[0]===item.dataset.libraryType);
+                if(definition) item.style.setProperty('--wf-library-accent',definition[2]);
+            }
+        } else {
+            if (referenceMoves.size) moreActions.open=false;
+            for (const [control,anchor] of referenceMoves) anchor.replaceWith(control);
+            referenceMoves.clear();
+            for (const control of [saveButton,arrangeButton,approvalButton]) delete control.dataset.wfReferenceLabel;
+        }
+    }
+    function syncWorkspaceFullscreen() {
+        const active = fullscreenOwned && document.fullscreenElement === fullscreenRoot;
+        page.classList.toggle('wf-workspace-fullscreen', active);
+        // Move the original toolbar, retaining all handlers and state.
+        if (active && toolbar.parentElement !== page) page.insertBefore(toolbar,fullscreenLayout);
+        else if (!active && toolbar.parentElement !== toolbarHome) {
+            toolbarHome.insertBefore(toolbar,toolbarNext);
+            if (fullscreenSearch) {
+                fullscreenSearch.value = '';
+                for (const item of fullscreenLibrary.querySelectorAll('.wf-fullscreen-search-hidden')) item.classList.remove('wf-fullscreen-search-hidden');
+            }
+        }
+        fullscreenRoot.classList.toggle('wf-workspace-fullscreen-active', active);
+        syncReferenceLayout(active);
+        for (const button of [fullscreenButton, toolbarFullscreen]) {
+            button.textContent = active ? 'Exit full screen' : 'Full screen';
+            button.title = active ? 'Exit workflow full screen (Esc)' : 'Expand entire workflow workspace';
+            button.setAttribute('aria-label', button.title);
+            button.setAttribute('aria-pressed', String(active));
+        }
+    }
+    async function leaveWorkspaceFullscreen() {
+        if (!fullscreenOwned || document.fullscreenElement !== fullscreenRoot) return;
+        try { await document.exitFullscreen(); }
+        catch { toast('Press Esc to exit full screen.'); }
+    }
+    async function toggleWorkspaceFullscreen() {
+        if (fullscreenBusy || page.hidden || fullscreenWorkspace.hidden) return;
+        fullscreenBusy = true;
+        try {
+            if (fullscreenOwned && document.fullscreenElement === fullscreenRoot) {
+                await leaveWorkspaceFullscreen();
+            } else if (document.fullscreenElement) {
+                toast('Exit the other full screen view first.');
+            } else if (!document.fullscreenEnabled || !fullscreenRoot.requestFullscreen) {
+                toast('Full screen is unavailable in this browser.');
+            } else {
+                fullscreenOwned = true;
+                try { await fullscreenRoot.requestFullscreen(); }
+                catch (error) { fullscreenOwned = false; throw error; }
+                if (page.hidden || fullscreenWorkspace.hidden) await leaveWorkspaceFullscreen();
+            }
+        } catch { toast('Full screen is unavailable.'); }
+        finally { fullscreenBusy = false; syncWorkspaceFullscreen(); }
+    }
+    const fullscreenButton = tool('Full screen','Expand entire workflow workspace',toggleWorkspaceFullscreen);
+    fullscreenButton.classList.add('wf-canvas-fullscreen-toggle');
+    const toolbarFullscreen = makeButton('Full screen',toggleWorkspaceFullscreen,'wf-workspace-fullscreen-toggle');
+    actions.insertBefore(toolbarFullscreen, moreActions);
+    syncWorkspaceFullscreen();
+    const fullscreenVisibility = new MutationObserver(() => {
+        if (page.hidden || fullscreenWorkspace.hidden) void leaveWorkspaceFullscreen();
     });
+    for (const target of [page, fullscreenWorkspace]) {
+        fullscreenVisibility.observe(target,{attributes:true,attributeFilter:['hidden']});
+    }
     undoButton=tool('Undo','Undo (Ctrl+Z)',()=>moveHistory(-1));
     redoButton=tool('Redo','Redo (Ctrl+Shift+Z)',()=>moveHistory(1));
     copyButton=tool('Copy','Copy selected nodes (Ctrl+C)',copyNodes);
@@ -3046,8 +3161,16 @@ document.getElementById('workflow-builder-tab')
     });
     canvas.addEventListener('lostpointercapture',()=>{panDrag=null;canvas.classList.remove('wf-panning');});
     canvas.addEventListener('pointercancel',()=>{panDrag=null;canvas.classList.remove('wf-panning');});
-    document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement===canvas)fitView();else redrawMap();});
-    document.getElementById('logout').addEventListener('click',()=>{if(document.fullscreenElement===canvas)document.exitFullscreen().catch(()=>{});resetView();});
+    document.addEventListener('fullscreenchange',()=>{
+        if (document.fullscreenElement !== fullscreenRoot) fullscreenOwned = false;
+        syncWorkspaceFullscreen();
+        // The existing canvas ResizeObserver preserves the world center.
+        requestAnimationFrame(redrawMap);
+    });
+    document.getElementById('logout').addEventListener('click',()=>{
+        void leaveWorkspaceFullscreen();
+        resetView();
+    });
     resetView();
     updateCounter();
 })();

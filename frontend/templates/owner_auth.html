@@ -1,10 +1,59 @@
 <!doctype html><!-- NEXUS_OWNER_ENV_V2 --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner authentication | Agentic Nexus</title><style>
 *{box-sizing:border-box}body{margin:0;background:#11141d;color:#f0f2fa;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:min(100%,470px);background:#191e2d;border:1px solid #343949;border-radius:22px;padding:30px;box-shadow:0 20px 70px #0005}main.manage{width:min(100%,850px)}.brand{display:block;width:122px;height:auto;margin:0 auto 20px}h1{font-size:26px;text-align:center;margin:0 0 14px}h2{font-size:19px;margin-top:24px}p{line-height:1.5;color:#bdc5d5}.panel{background:#11141d;border:1px solid #343949;border-radius:12px;padding:16px;margin:16px 0}label{display:block;font-weight:600;margin:12px 0 6px}input,select,button{width:100%;padding:13px;border-radius:10px;font:inherit}input,select{background:#11141d;border:1px solid #434a61;color:#fff}button{background:#8065e3;color:white;border:0;font-weight:700;cursor:pointer;margin-top:14px}button.secondary{background:#30364a}a{color:#bba9ff}code{overflow-wrap:anywhere;font-size:16px}.center{text-align:center}.qr{display:block;background:white;width:min(100%,260px);height:auto;margin:auto;border-radius:8px}.error{color:#ffb0b0}.issued{font-size:30px;letter-spacing:.16em;font-weight:700}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;text-align:left;border-bottom:1px solid #343949}small{color:#bbc3d5}form{margin:0}
+
+.nx-contact{display:grid;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #ffffff20;text-align:left}
+.nx-contact a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-width:0;font-size:14px;line-height:1.5}
+.nx-contact a span{min-width:0;overflow-wrap:anywhere}
+.nx-contact a:hover span{text-decoration:underline}
+.nx-contact svg,.nx-owner-icon svg{width:22px;height:22px;flex:none;color:#b29aff}
+.nx-contact a:focus-visible{outline:2px solid #a78bfa;outline-offset:4px;border-radius:4px}
+
+.nx-owner-head{display:flex;align-items:center;gap:13px}.nx-owner-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:#2e2745}.nx-owner-head strong{color:#b29aff;font-size:19px}.nx-owner-head p{font-size:13px;margin:4px 0 0}.nx-owner-card{overflow-wrap:anywhere}.nx-owner-card .nx-contact a{color:#e3e7f4}
+
+.nx-request-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 16px;
+    padding: 12px 10px;
+    border: 1px solid #8065e3;
+    border-radius: 10px;
+    color: #bba9ff;
+    background: #8065e310;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .2s, border-color .2s;
+}
+.nx-request-code:hover {
+    background: #8065e329;
+    border-color: #b29aff;
+}
+.nx-request-code:focus-visible {
+    outline: 2px solid #b29aff;
+    outline-offset: 3px;
+}
+
 </style></head><body><main class="{{ 'manage' if kind=='manage' else '' }}"><img class="brand" src="/static/images/search-ai-logo.png" alt="Agentic Nexus">
 <!-- NEXUS_SHARED_TOTP_V5 -->
 {% if kind=='manage' %}<h1>Owner Authentication</h1><p>Protection is active. All users need a fresh 6-digit code from your mobile Authenticator after their normal login. A code can be accepted only once.</p><p>Never share the QR code or secret. Give a current code only to the person you intend to admit. Anyone who obtains that code could use it first.</p><p><a href="/?page=settings">Back to Settings</a></p><p><small>To change phones, use the private server terminal reset command. No browser reset is available.</small></p>
 {% elif kind=='setup' %}<h1>Owner Authentication</h1><p>Connect your mobile Authenticator once. Other accounts cannot use the workspace before setup is complete.</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="setup"><button>Generate authentication QR</button></form><p><a href="/?page=settings">Back to Settings</a></p>
 {% elif kind=='setup_locked' %}<h1>QR setup already started</h1><p>Use the original browser session or reset from the private server terminal if you lost that session.</p><p><a href="/?page=settings">Back to Settings</a></p>
 {% elif kind=='enroll' %}<h1>Connect your Authenticator</h1><p>Scan this private QR with Google Authenticator. Never share the QR or take a screenshot of it.</p><img class="qr" src="data:image/png;base64,{{ qr }}" alt="Private authenticator setup QR"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="verify"><label for="code">6-digit Authenticator code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Activate protection</button></form>
-{% else %}<h1>Authentication Required</h1>{% if kind=='owner' %}<p>Enter the fresh 6-digit code from your mobile Authenticator.</p>{% else %}<p>To access Agentic Nexus, contact {{ policy.name }} and obtain the current 6-digit Authenticator code.</p><section class="panel"><b>Contact Administrator</b><p>{{ policy.name }}<br><a href="tel:{{ policy.phone_link }}">{{ policy.phone }}</a><br>{{ policy.location }}</p></section>{% endif %}{% if available %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="verify"><label for="code">Authentication code (6 digits)</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Verify &amp; continue</button></form>{% else %}<p>Owner setup is not complete. Access is not yet available.</p>{% endif %}{% endif %}
+{% else %}<h1>Authentication Required</h1>{% if kind=='owner' %}<p>To access Agentic Nexus, please request a fresh 6-digit authentication code from Manish Kumawat.</p>{% else %}<p>To access Agentic Nexus, please contact <strong>Manish Kumawat</strong> and request a fresh 6-digit authentication code.</p>{% endif %}<section class="panel nx-owner-card"><div class="nx-owner-head"><span class="nx-owner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><div><strong>Manish Kumawat</strong><p>AI Engineer &middot; Platform Owner &amp; Developer</p></div></div><div class="nx-contact"><a href="tel:+919352740324" aria-label="Call platform owner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2.1l-1.3 1.3a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg><span>+91 9352740324</span></a><a href="mailto:manish.kumawat.cs91@gmail.com" aria-label="Email platform owner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>manish.kumawat.cs91@gmail.com</span></a>
+</div>
+<!-- NEXUS_AUTH_REQUEST_V1 -->
+<a class="nx-request-code"
+   href="mailto:manish.kumawat.cs91@gmail.com?subject=Agentic%20Nexus%20Authentication%20Request&amp;body=Hi%20Manish%2C%0A%0AI%20would%20like%20to%20request%20a%20fresh%20authentication%20code%20to%20access%20Agentic%20Nexus.%0A%0AThank%20you.">
+    <svg width="18" height="18" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="1.7" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="m3 7 9 6 9-6"/>
+    </svg>
+    Request Authentication Code
+</a>
+</section>{% if available %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="verify"><label for="code">Authentication code (6 digits)</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Verify &amp; continue</button></form>{% else %}<p>Owner setup is not complete. Access is not yet available.</p>{% endif %}{% endif %}
 {% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}{% if kind!='manage' %}<form method="post" action="/auth/owner/cancel"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Cancel and sign out</button></form>{% endif %}</main></body></html>
