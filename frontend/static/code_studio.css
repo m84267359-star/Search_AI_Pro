@@ -970,7 +970,7 @@ button {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: url("/static/images/search-ai-logo.png");
+    background-image: url("/static/images/search-ai-logo.webp");
     background-position: center;
     background-repeat: no-repeat;
     background-size: min(55%, 340px) auto;
@@ -984,7 +984,7 @@ body.dark #code-studio-page #cs-monaco::after {
 }
 
 #code-studio-page #cs-editor {
-    background-image: url("/static/images/search-ai-logo.png") !important;
+    background-image: url("/static/images/search-ai-logo.webp") !important;
     background-repeat: no-repeat !important;
     background-position: center !important;
     background-size: min(55%, 340px) auto !important;

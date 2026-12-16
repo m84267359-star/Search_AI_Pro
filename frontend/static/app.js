@@ -10,7 +10,7 @@ const json=(method,body)=>({method,body:JSON.stringify(body)});
 
 const workspacePages = [
     'chat', 'documents', 'usage', 'settings',
-    'admin', 'github', 'agents', 'mcp', 'scheduler', 'workflow-builder', 'jobs', 'code-studio'
+    'admin', 'github', 'agents', 'mcp', 'scheduler', 'website-testing', 'workflow-builder', 'jobs', 'code-studio'
 ];
 
 function saveWorkspacePage(name) {
@@ -74,7 +74,8 @@ async function restoreWorkspacePage() {
 function showPage(name){saveWorkspacePage(name);for(const p of ['chat','documents','usage','settings','admin','github','agents','mcp','scheduler','website-testing','workflow-builder','jobs','code-studio'])$(p+'-page').hidden=p!==name;$('page-title').textContent=({chat:'AI Workspace',documents:'Document intelligence',usage:'Usage dashboard',settings:'Settings',admin:'Admin dashboard',github:'GitHub Repository',agents:'AI Agents',mcp:'MCP Tools',scheduler:'Workflow Scheduler','workflow-builder':'Workflow Builder','website-testing':'Website Testing',jobs:'Job Agent','code-studio':'Code Studio'})[name];document.querySelector('.sidebar').classList.remove('open');document.querySelectorAll('.side-bottom button').forEach(b=>b.classList.toggle('workspace-active',b.id===name+'-tab'))}
 // NEXUS_WELCOME_V1
 $('nx-continue').addEventListener('click',()=>{ $('auth').dataset.nxStage='login'; $('email').focus(); });
-async function init(){const me=await api('/api/me');if(me.owner_auth_required){window.location.replace('/auth/owner');return false;}const ownerLink=$('nexus-owner-settings');if(ownerLink)ownerLink.hidden=!me.owner_settings;$('auth').hidden=me.authenticated;$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme);await Promise.all([refreshChats(),refreshDocs()]);await restoreWorkspacePage()}
+// NEXUS_STARTUP_PARALLEL_V24
+async function init(){const me=await api('/api/me');if(me.owner_auth_required){window.location.replace('/auth/owner');return false;}const ownerLink=$('nexus-owner-settings');if(ownerLink)ownerLink.hidden=!me.owner_settings;$('auth').hidden=me.authenticated;$('auth').dataset.nxStage="welcome";$('workspace').hidden=!me.authenticated;if(!me.authenticated)return;$('user-email').textContent=me.email;$('admin-tab').hidden=!me.admin;await Promise.all([(async()=>{settings=await api('/api/settings');$('model').innerHTML=settings.models.map(m=>`<option value="${m}">${m}</option>`).join('');$('model').value=settings.model;initChatModelSelector(settings);$('theme').value=settings.theme;$('instructions').value=settings.instructions;applyTheme(settings.theme)})(),refreshChats(),refreshDocs()]);await restoreWorkspacePage()}
 $('toggle-auth').onclick=()=>{registerMode=!registerMode;$('auth-title').textContent=registerMode?'Create your account':'Welcome back';$('auth-submit').textContent=registerMode?'Register':'Sign in';$('toggle-auth').textContent=registerMode?'Already registered? Sign in':'Create an account';$('auth-error').textContent=''};
 $('auth-form').onsubmit=async e=>{e.preventDefault();try{await api(registerMode?'/api/register':'/api/login',json('POST',{email:$('email').value,password:$('password').value}));$('password').value='';chatId=null;window.history.replaceState(null,'',window.location.pathname);if(await init()===false)return;await newChat()}catch(err){$('auth-error').textContent=err.message}};
 $('logout').onclick=async()=>{await api('/api/logout',json('POST',{}));chatId=null;window.history.replaceState(null,'',window.location.pathname);$('messages').replaceChildren();$('auth').dataset.nxStage='welcome';await init()};
@@ -85,7 +86,26 @@ $('logout').addEventListener('click',()=>{clearTimeout(chatSearchTimer);++chatLi
 function emptyChat(){const e=document.createElement('div');e.className='empty';e.innerHTML='<div class="sparkle">✦</div><h1>What can I help you discover?</h1><p>Ask anything, search the web, or analyze a document.</p>';return e}
 async function newChat(){if(busy)return;chatId=null;$('messages').replaceChildren(emptyChat());showPage('chat');refreshChats()}
 $('new-chat').onclick=()=>newChat().catch(e=>toast(e.message));
-function addMessage(role,text,sources=[]){const div=document.createElement('div');div.className='message '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?'YOU':'✦ SEARCH AI';const content=document.createElement('div');content.className='message-content';if(role==='assistant'){renderMarkdown(content,text)}else{content.textContent=text;}div.append(label,content);if(role==='assistant'){const links=document.createElement('div');links.className='sources';for(const s of sources){if(!/^https?:\/\//.test(s.url))continue;const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||s.url;links.append(a)}div.append(links);const copy=document.createElement('button');copy.className='copy';copy.textContent='Copy';copy.onclick=()=>navigator.clipboard.writeText(content.dataset.raw||content.textContent).then(()=>toast('Copied'));div.append(copy)}$('messages').append(div);$('messages').scrollTop=$('messages').scrollHeight;return {content,div}}
+
+// NEXUS_CHAT_RENDERING_V12
+
+let nxChatScrollFrame = null;
+
+function nxQueueChatScroll() {
+    if (nxChatScrollFrame !== null) return;
+
+    nxChatScrollFrame = requestAnimationFrame(() => {
+        nxChatScrollFrame = null;
+
+        const messages = $('messages');
+
+        if (messages && messages.isConnected) {
+            messages.scrollTop = messages.scrollHeight;
+        }
+    });
+}
+
+function addMessage(role,text,sources=[]){const div=document.createElement('div');div.className='message '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?'YOU':'✦ SEARCH AI';const content=document.createElement('div');content.className='message-content';if(role==='assistant'){renderMarkdown(content,text)}else{content.textContent=text;}div.append(label,content);if(role==='assistant'){const links=document.createElement('div');links.className='sources';for(const s of sources){if(!/^https?:\/\//.test(s.url))continue;const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||s.url;links.append(a)}div.append(links);const copy=document.createElement('button');copy.className='copy';copy.textContent='Copy';copy.onclick=()=>navigator.clipboard.writeText(content.dataset.raw||content.textContent).then(()=>toast('Copied'));div.append(copy)}$('messages').append(div);nxQueueChatScroll();return {content,div}}
 async function openChat(id){chatId=id;const d=await api('/api/chats/'+id);$('messages').replaceChildren();if(!d.messages.length)$('messages').append(emptyChat());else for(const m of d.messages)addMessage(m.role,m.content,m.sources);showPage('chat');refreshChats()}
 function parseSSE(raw,onEvent){const blocks=raw.replace(/\r/g,'').split('\n\n');for(const block of blocks){if(!block.trim())continue;let event='message',data='';for(const line of block.split('\n')){if(line.startsWith('event:'))event=line.slice(6).trim();if(line.startsWith('data:'))data+=line.slice(5).trim()}if(data){try{onEvent(event,JSON.parse(data))}catch(e){console.warn('Invalid SSE payload',e)}}}}
 // STOP_GENERATION_V1
@@ -103,7 +123,7 @@ function flushStreamRender(element) {
     if (!element.isConnected) return;
     renderMarkdown(element, state.text);
     const messages = $('messages');
-    messages.scrollTop = messages.scrollHeight;
+    nxQueueChatScroll();
 }
 
 function queueStreamRender(element, delta) {
@@ -171,7 +191,28 @@ $('menu').onclick=()=>document.querySelector('.sidebar').classList.toggle('open'
 $('voice').onclick=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return toast('Speech recognition is not available in this browser');const rec=new Speech();rec.lang=navigator.language||'en-US';rec.interimResults=false;rec.onresult=e=>{$('prompt').value=(($('prompt').value||'')+' '+e.results[0][0].transcript).trim()};rec.onerror=e=>toast('Microphone: '+e.error);rec.start()};
 // Export link is exposed as a chat action in the header's title menu.
 const exportBtn=document.createElement('button');exportBtn.textContent='↓ PDF';exportBtn.title='Export current conversation as PDF';exportBtn.onclick=()=>{if(!chatId)return toast('Open a conversation first');window.location.href='/api/chats/'+chatId+'/export.pdf'};document.querySelector('header').insertBefore(exportBtn,$('user-email'));
-init().catch(e=>toast(e.message));
+// NEXUS_SESSION_CHECK_V26
+async function nxInitialSessionCheck(){
+    const status = $('nx-session-status');
+    const retry = $('nx-session-retry');
+    retry.hidden = true;
+    retry.disabled = true;
+    status.textContent = 'Checking your session...';
+    try {
+        await init();
+    } catch (error) {
+        if ($('auth').dataset.nxStage === 'checking') {
+            status.textContent = 'Unable to check your session. Please retry.';
+            retry.hidden = false;
+        } else {
+            toast(error.message);
+        }
+    } finally {
+        retry.disabled = false;
+    }
+}
+$('nx-session-retry').addEventListener('click', nxInitialSessionCheck);
+nxInitialSessionCheck();
 
 
 // UI_UPGRADE_V2
@@ -284,7 +325,10 @@ init().catch(e=>toast(e.message));
         document.querySelectorAll('input[type="password"]')
             .forEach(function (password) {
 
-                if (password.closest(".password-wrapper")) return;
+                if (password.closest(".password-wrapper") ||
+                    password.closest(".auth-password-wrap") ||
+                    (password.id === "password" &&
+                     document.getElementById("auth-password-toggle"))) return;
 
                 const wrapper = document.createElement("div");
                 wrapper.className = "password-wrapper";
@@ -400,13 +444,7 @@ function renderMarkdown(element, text) {
 
         code.textContent = originalCode;
 
-        if (window.hljs) {
-            try {
-                hljs.highlightElement(code);
-            } catch (error) {
-                console.warn(error);
-            }
-        }
+        nxHighlightCode(code, originalCode, element);
 
         const wrapper = document.createElement('div');
         wrapper.className = 'code-wrapper';
@@ -592,7 +630,7 @@ function stopGeneration(){
 
 (function () {
 
-    if (!window.katex || !window.marked) return;
+    if (!window.marked) return;
 
     function escapeMath(text) {
         return text.replace(/&/g, '&amp;')
@@ -665,17 +703,52 @@ function stopGeneration(){
         ]
     });
 
+    // NEXUS_KATEX_LAZY_V25_2
+    let mathReady = null;
+    let mathStyles = null;
+
+    function loadMathStyles() {
+        if (mathStyles) return mathStyles;
+        mathStyles = new Promise((resolve, reject) => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = '/static/vendor/katex/katex.min.css';
+            link.onload = resolve;
+            link.onerror = () => {
+                link.remove();
+                reject(new Error('KaTeX stylesheet unavailable'));
+            };
+            document.head.append(link);
+        }).catch(error => { mathStyles = null; throw error; });
+        return mathStyles;
+    }
+
+    function loadMathLibrary() {
+        if (!mathReady) {
+            mathReady = Promise.all([
+                loadMathStyles(),
+                nxLoadLibrary('katex', '/static/vendor/katex/katex.min.js',
+                    () => typeof window.katex?.render === 'function')
+            ]).catch(error => { mathReady = null; throw error; });
+        }
+        return mathReady;
+    }
+
     const originalRenderMarkdown = renderMarkdown;
 
     renderMarkdown = function(element, text) {
 
         originalRenderMarkdown(element, text);
 
-        element.querySelectorAll(
+        const formulas = Array.from(element.querySelectorAll(
             '.math-display-source, .math-inline-source'
-        ).forEach(node => {
+        ), node => ({node, formula: node.textContent}));
+        if (!formulas.length) return;
 
-            const formula = node.textContent;
+        loadMathLibrary().then(() => {
+        formulas.forEach(({node, formula}) => {
+            if (!element.contains(node) || node.textContent !== formula ||
+                node.dataset.nxMathRendered === 'true') return;
 
             try {
                 katex.render(formula, node, {
@@ -688,24 +761,132 @@ function stopGeneration(){
                     maxSize: 20
                 });
 
+                node.dataset.nxMathRendered = 'true';
             } catch (error) {
                 console.warn('Math rendering failed:', error);
             }
         });
+        }).catch(error => console.warn('KaTeX loading failed:', error));
     };
 
 })();
 
 
+
+// NEXUS_HIGHLIGHT_LAZY_V25_3
+let nxHighlightReady = null;
+let nxHighlightStyles = null;
+function nxLoadHighlightStyles() {
+    if (!nxHighlightStyles) {
+        nxHighlightStyles = new Promise((resolve, reject) => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = '/static/vendor/github-dark.min.css';
+            link.onload = resolve;
+            link.onerror = () => {
+                link.remove();
+                reject(new Error('Highlight stylesheet unavailable'));
+            };
+            document.head.append(link);
+        }).catch(error => { nxHighlightStyles = null; throw error; });
+    }
+    return nxHighlightStyles;
+}
+function nxHighlightCode(code, originalCode, element) {
+    if (!nxHighlightReady) {
+        nxHighlightReady = Promise.all([
+            nxLoadHighlightStyles(),
+            nxLoadLibrary('highlight', '/static/vendor/highlight.min.js',
+                () => typeof window.hljs?.highlightElement === 'function')
+        ]).catch(error => { nxHighlightReady = null; throw error; });
+    }
+    nxHighlightReady.then(() => {
+        if (!element.contains(code) || code.textContent !== originalCode ||
+            code.dataset.highlighted) return;
+        try { window.hljs.highlightElement(code); }
+        catch (error) { console.warn('Code highlighting failed:', error); }
+    }).catch(error => console.warn('Highlight loading failed:', error));
+}
+
+// NEXUS_LAZY_LIBRARIES_V9
+
+const nxLibraryRequests = new Map();
+
+function nxLoadLibrary(name, url, ready) {
+    if (ready()) return Promise.resolve();
+
+    if (nxLibraryRequests.has(name)) {
+        return nxLibraryRequests.get(name);
+    }
+
+    const request = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+
+        script.src = url;
+        script.async = true;
+
+        script.onload = () => {
+            if (ready()) {
+                resolve();
+            } else {
+                script.remove();
+                reject(new Error(name + ' initialization failed'));
+            }
+        };
+
+        script.onerror = () => {
+            script.remove();
+            reject(new Error(name + ' could not load'));
+        };
+
+        document.head.append(script);
+    }).catch(error => {
+        nxLibraryRequests.delete(name);
+        throw error;
+    });
+
+    nxLibraryRequests.set(name, request);
+
+    return request;
+}
+
+let nxMermaidReady = null;
+
+function nxLoadMermaid() {
+    if (!nxMermaidReady) {
+        nxMermaidReady = nxLoadLibrary(
+            'Mermaid',
+            '/static/vendor/mermaid/mermaid.min.js',
+            () => !!window.mermaid?.render
+        ).then(() => {
+            nxConfigureMermaid();
+        }).catch(error => {
+            nxMermaidReady = null;
+            throw error;
+        });
+    }
+
+    return nxMermaidReady;
+}
+
+function nxLoadPlotly() {
+    return nxLoadLibrary(
+        'Plotly',
+        '/static/vendor/plotly.min.js',
+        () => !!window.Plotly?.react
+    );
+}
+
 // MERMAID_UPGRADE_V1
 
 (function () {
 
-    if (!window.mermaid || !window.DOMPurify) {
-        console.warn('Mermaid dependencies unavailable');
+    if (!window.DOMPurify) {
+        console.warn('DOMPurify unavailable');
         return;
     }
 
+    window.nxConfigureMermaid = function () {
     mermaid.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
@@ -747,6 +928,7 @@ themeVariables: {
             useMaxWidth: true
         }
     });
+    };
 
     let diagramCounter = 0;
     const timers = new WeakMap();
@@ -782,6 +964,8 @@ const source = code.textContent.trim()
 
                 const id = 'diagram-' + (++diagramCounter);
 
+                await nxLoadMermaid();
+                if (!wrapper.isConnected) continue;
                 const result = await mermaid.render(
                     id,
                     source
@@ -865,7 +1049,7 @@ const source = code.textContent.trim()
 
     const logo = document.createElement('img');
 
-    logo.src = '/static/images/search-ai-logo.png';
+    logo.src = '/static/images/search-ai-logo.webp';
     logo.alt = 'Agentic Nexus';
     logo.title = 'Agentic Nexus';
     logo.className = 'search-ai-brand-logo';
@@ -1493,7 +1677,7 @@ document.getElementById('kb-refresh').onclick=refreshKnowledgeBase;
    if(!source){status('Report ready; no valid diagram returned.');return;}
    e('gh-arch-copy').disabled=false;
    try{
-    if(!window.mermaid||!window.DOMPurify)throw Error('Diagram libraries unavailable');
+    await nxLoadMermaid();if(v!==epoch)return;if(!window.DOMPurify)throw Error('Diagram libraries unavailable');
     const result=await mermaid.render('architecture-'+Date.now(),source);
     if(v!==epoch)return;
     svg=DOMPurify.sanitize(result.svg,{USE_PROFILES:{svg:true,svgFilters:true},FORBID_TAGS:['script','foreignObject','a','image'],FORBID_ATTR:['href','xlink:href']});
@@ -2167,7 +2351,7 @@ async function run(action,extra,render){const file=$('data-file').files[0];if(!f
 $('data-clear').onclick=clear;
 $('data-file').onchange=()=>{ready=false;$('data-controls').hidden=true;for(const id of ['data-stats','data-table','data-answer','data-meta','data-status'])$(id).replaceChildren();delete $('data-answer').dataset.raw;if(window.Plotly)Plotly.purge($('data-plot'));};
 $('data-preview').onclick=()=>run('preview',{},d=>{const s=d.summary;const stats=$('data-stats');stats.replaceChildren();for(const [k,val] of [['Rows',s.rows],['Columns',s.columns],['Missing values',s.missing_values],['Duplicate rows',s.duplicate_rows]]){const b=document.createElement('div');b.className='stat';const n=document.createElement('b');n.textContent=val;const l=document.createElement('span');l.textContent=k;b.append(n,l);stats.append(b);}const table=document.createElement('table');const head=table.createTHead().insertRow();for(const k of s.column_names){const th=document.createElement('th');th.textContent=k;head.append(th);}const body=table.createTBody();for(const row of d.preview){const tr=body.insertRow();for(const k of s.column_names)tr.insertCell().textContent=row[k]??'';}$('data-table').replaceChildren(table);$('data-x').replaceChildren(...s.column_names.map(k=>new Option(k,k)));$('data-y').replaceChildren(...Object.keys(s.statistics).map(k=>new Option(k,k)));ready=true;$('data-controls').hidden=false;});
-$('data-chart').onclick=()=>{if(!ready)return;run('chart',{x:$('data-x').value,y:$('data-y').value,kind:$('data-kind').value},async d=>{if(!window.Plotly)throw Error('Plotly did not load');await Plotly.react($('data-plot'),d.chart.data,{...d.chart.layout,autosize:true,height:380,template:undefined,paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:getComputedStyle($('data-work')).color}},{responsive:true,displaylogo:false});$('data-meta').textContent=d.sampled?'Chart uses first 500 rows.':'';});};
+$('data-chart').onclick=()=>{if(!ready)return;run('chart',{x:$('data-x').value,y:$('data-y').value,kind:$('data-kind').value},async d=>{const nxChartEpoch=epoch;await nxLoadPlotly();if(nxChartEpoch!==epoch)return;await Plotly.react($('data-plot'),d.chart.data,{...d.chart.layout,autosize:true,height:380,template:undefined,paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:getComputedStyle($('data-work')).color}},{responsive:true,displaylogo:false});$('data-meta').textContent=d.sampled?'Chart uses first 500 rows.':'';});};
 $('data-analyze').onclick=()=>{if(!ready)return;const prompt=$('data-prompt').value.trim();if(!prompt)return;run('analyze',{prompt},d=>{renderMarkdown($('data-answer'),d.answer);$('data-meta').textContent=d.model+' · Input: '+(d.input_tokens??'Unknown')+' · Output: '+(d.output_tokens??'Unknown')+' · Usage saved: '+(d.usage_saved?'Yes':'No');});};
 $('logout').addEventListener('click',()=>{clear();$('data-work').hidden=true;});
 })();
@@ -2199,7 +2383,7 @@ el('target').onchange=fields;el('type').onchange=fields;el('cancel').onclick=res
  const active=()=>!$('workspace').hidden;
  function close(){panel.hidden=true;bell.setAttribute('aria-expanded','false');}
  function reset(){epoch++;pending=false;close();list.replaceChildren();status.textContent='';$('nt-count').hidden=true;$('nt-count').textContent='';}
- async function refresh(){if(!active()||pending)return;pending=true;const e=epoch;try{
+ async function refresh(){if(!active()||pending||document.hidden||!navigator.onLine)return;pending=true;const e=epoch;try{
  const d=await api('/api/notifications/unread');if(e!==epoch||!active())return;
  $('nt-count').textContent=d.count>99?'99+':String(d.count);$('nt-count').hidden=!d.count;
  if(!panel.hidden){const data=await api('/api/notifications');if(e!==epoch||!active()||panel.hidden)return;list.replaceChildren();
@@ -2215,7 +2399,44 @@ el('target').onchange=fields;el('type').onchange=fields;el('cancel').onclick=res
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
  document.addEventListener('click',e=>{if(!e.target.closest('.nt-wrap'))close();});
  new MutationObserver(()=>{reset();if(active())refresh();}).observe($('workspace'),{attributes:true,attributeFilter:['hidden']});
- setInterval(()=>{if(active())refresh();},30000);if(active())refresh();
+
+// NEXUS_SMART_POLLING_V11
+
+let notificationTimer = null;
+const mobilePolling = matchMedia('(max-width: 780px)');
+
+function schedulePolling(immediate=false){
+    clearTimeout(notificationTimer);
+    if(!active() || document.hidden || !navigator.onLine) return;
+
+    if(immediate) refresh();
+
+    const delay = mobilePolling.matches && panel.hidden
+        ? 60000 : 30000;
+
+    notificationTimer = setTimeout(
+        ()=>schedulePolling(true), delay
+    );
+}
+
+document.addEventListener('visibilitychange',
+    ()=>schedulePolling(!document.hidden));
+
+window.addEventListener('online',()=>schedulePolling(true));
+window.addEventListener('offline',()=>schedulePolling());
+
+mobilePolling.addEventListener('change',()=>schedulePolling());
+
+new MutationObserver(()=>schedulePolling()).observe(
+    $('workspace'),{attributes:true,attributeFilter:['hidden']}
+);
+
+new MutationObserver(()=>schedulePolling()).observe(
+    panel,{attributes:true,attributeFilter:['hidden']}
+);
+
+schedulePolling(true);
+
 })();
 
 // Telegram pairing (no report delivery yet)

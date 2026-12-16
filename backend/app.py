@@ -128,6 +128,15 @@ app = Flask(
     static_url_path="/static"
 )
 
+# NEXUS_STATIC_COMPRESSION_V16
+# NEXUS_COMPRESSION_CACHE_V18
+from core.static_compression import register_static_compression
+from core.static_caching import register_static_caching
+
+# Flask executes after_request handlers in reverse order.
+register_static_caching(app)
+register_static_compression(app)
+
 # SHARED_LIVE_PROGRESS_V1
 from services.live_progress import register_progress_routes
 register_progress_routes(app)

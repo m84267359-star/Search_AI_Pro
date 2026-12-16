@@ -6175,7 +6175,7 @@ button[data-agent-history] {
 
 #workspace main > section.page {
     background-color: var(--bg) !important;
-    background-image: url("/static/images/nexus-watermark.png") !important;
+    background-image: url("/static/images/nexus-watermark.webp") !important;
     background-repeat: no-repeat !important;
     background-position: 60% 55% !important;
     background-size: min(80vw, 85vh) auto !important;
@@ -6826,3 +6826,1027 @@ body.light #auth .nx-brand-name{color:#087b94}body.light #auth .nx-owner h2{colo
         object-fit: contain;
     }
 }
+
+
+
+/* NEXUS_MOBILE_HEADER_V1 */
+
+@media (max-width: 780px) {
+
+    #workspace main > header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start;
+        flex-wrap: nowrap !important;
+        width: 100%;
+        min-width: 0;
+        height: 60px;
+        min-height: 60px;
+        max-height: 60px;
+        padding: 0 10px;
+        gap: 8px;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    #workspace main > header > .nx-header-title {
+        flex: 1 1 0 !important;
+        min-width: 0;
+        overflow: hidden;
+        text-align: left;
+        order: 2;
+    }
+
+    #workspace main > header #page-title {
+        display: block;
+        font-size: 14px;
+        font-weight: 650;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0;
+    }
+
+    #workspace main > header small,
+    #workspace main > header #user-email,
+    #workspace main > header .search-ai-brand-logo {
+        display: none !important;
+    }
+
+    #workspace main > header #menu {
+        order: 1;
+    }
+
+    #workspace main > header #quick-theme-toggle {
+        order: 3;
+        margin: 0 !important;
+    }
+
+    #workspace main > header > .nt-wrap {
+        order: 4;
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto !important;
+        min-width: 0;
+        margin: 0 !important;
+    }
+
+    #workspace main > header #menu,
+    #workspace main > header #quick-theme-toggle,
+    #workspace main > header #notification-bell {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px !important;
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 10px !important;
+        border-radius: 10px;
+        box-sizing: border-box;
+    }
+
+    #workspace main > header #menu svg,
+    #workspace main > header #quick-theme-toggle svg,
+    #workspace main > header #notification-bell svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    #workspace #notification-bell {
+        position: relative;
+    }
+
+    #workspace #nt-count:not([hidden]) {
+        top: -3px;
+        right: -3px;
+    }
+
+    #workspace #nt-panel {
+        position: fixed;
+        top: 68px;
+        right: 10px;
+        left: auto;
+        width: min(380px, calc(100vw - 20px));
+        max-height: calc(100vh - 86px);
+        max-height: calc(100dvh - 86px);
+        padding: 14px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        z-index: 1000;
+    }
+
+    #workspace #nt-panel .nt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #workspace #nt-panel button {
+        min-height: 40px;
+    }
+}
+
+@media (max-width: 360px) {
+    #workspace main > header {
+        padding: 0 8px;
+        gap: 5px;
+    }
+
+    #workspace main > header #page-title {
+        font-size: 13px;
+    }
+}
+
+
+
+/* NEXUS_MOBILE_AUTH_V2 */
+
+/* Single password visibility control */
+#auth #password {
+    padding-right: 54px !important;
+}
+
+#auth #auth-password-toggle {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 9px;
+    right: 4px;
+    margin: 0;
+    border: 0;
+}
+
+#auth #auth-password-toggle svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+@media (max-width: 780px) {
+
+    #auth.auth {
+        min-height: 100vh;
+        min-height: 100dvh;
+        height: auto;
+        padding: 12px;
+        box-sizing: border-box;
+        align-content: safe center;
+        overflow-y: auto;
+    }
+
+    #auth > .auth-card {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 380px !important;
+        width: 100% !important;
+        margin: 8px auto !important;
+        padding: 20px 16px !important;
+        border-radius: 20px;
+    }
+
+    #auth > .auth-card:not(.nx-welcome) .brand {
+        margin-bottom: 8px;
+    }
+
+    #auth > .auth-card:not(.nx-welcome) .brand .brand-logo-v3 {
+        width: 100px !important;
+        height: 100px !important;
+        object-fit: contain;
+    }
+
+    #auth #auth-title {
+        font-size: 25px;
+        line-height: 1.25;
+        margin: 8px 0;
+    }
+
+    #auth > .auth-card:not(.nx-welcome) > p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    #auth #auth-form {
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    #auth #auth-form label {
+        min-width: 0;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    #auth #auth-form input {
+        font-size: 16px;
+        min-height: 46px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #auth #auth-submit,
+    #auth .nexus-google-button,
+    #auth #nx-continue {
+        min-height: 46px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #auth .nexus-google-button {
+        font-size: 14px;
+    }
+
+    #auth .nexus-google-help {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    #auth .nx-welcome .nx-owner {
+        min-width: 0;
+        width: 100%;
+        padding: 14px 10px !important;
+    }
+
+    #auth .nx-welcome .nx-welcome-owner-head img {
+        width: 92px;
+        height: 92px;
+    }
+
+    #auth .nx-welcome .nx-contact a {
+        min-width: 0;
+        min-height: 44px;
+    }
+
+    #auth .nx-welcome .nx-contact a span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    #auth .nx-welcome footer {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 360px) {
+    #auth.auth {
+        padding: 10px;
+    }
+
+    #auth > .auth-card {
+        padding: 16px 12px !important;
+    }
+
+    #auth .nx-welcome .nx-owner {
+        padding: 12px 8px !important;
+    }
+
+    #auth .nx-welcome .nx-contact a {
+        font-size: 12px !important;
+        gap: 8px !important;
+    }
+}
+
+
+
+/* NEXUS_MOBILE_COMPOSER_V3 */
+
+@media (max-width: 780px) {
+
+    #workspace #chat-page {
+        min-width: 0;
+        min-height: 0;
+    }
+
+    #chat-page .messages {
+        flex: 1 1 0;
+        min-height: 0;
+        min-width: 0;
+        padding: 14px 12px;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+
+    #chat-page .composer {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 6px 10px 8px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        box-sizing: border-box;
+    }
+
+    #chat-page .composer-tools {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        gap: 6px;
+        padding: 8px 8px 4px;
+        margin: 0;
+        border-radius: 16px 16px 0 0;
+    }
+
+    #chat-page .composer-tools > :not([hidden]) {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    #chat-page .composer-tools label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        font-size: 11px;
+    }
+
+    #chat-page .composer-tools label select {
+        flex: 1 1 0;
+        width: 0;
+    }
+
+    #chat-page .composer-tools select,
+    #chat-page .composer-tools #chat-model {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 36px;
+        font-size: 12px;
+        padding: 5px 6px;
+        border-radius: 8px;
+        text-overflow: ellipsis;
+        box-sizing: border-box;
+    }
+
+    #chat-page .composer-tools label select {
+        width: 0;
+    }
+
+    #chat-page .composer-tools button:not([hidden]) {
+        min-height: 36px;
+        max-width: 100%;
+        padding: 6px 8px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    #chat-page .compose-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding: 6px 8px 8px;
+        min-width: 0;
+        border-radius: 0 0 16px 16px;
+    }
+
+    #chat-page .compose-row #prompt {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        min-height: 44px;
+        max-height: 120px;
+        font-size: 16px;
+        line-height: 1.45;
+        padding: 8px 4px;
+        resize: none;
+        overflow-y: auto;
+    }
+
+    #chat-page .compose-row #send,
+    #chat-page .compose-row #voice {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    #chat-page .compose-row button svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    #chat-page .composer > small {
+        font-size: 10px;
+        margin-top: 6px;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    /* Compact empty chat layout */
+
+    #chat-page .empty {
+        margin: 12px auto 0;
+        max-width: 100%;
+    }
+
+    #chat-page .empty h1 {
+        font-size: 23px;
+        line-height: 1.3;
+        margin: 10px 0;
+    }
+
+    #chat-page .empty p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    #chat-page .sparkle {
+        font-size: 36px;
+    }
+
+    #chat-page .suggestions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    #chat-page .suggestions button {
+        min-width: 0;
+        min-height: 68px;
+        padding: 10px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    #chat-page .suggestions strong {
+        font-size: 13px;
+    }
+
+    #chat-page .suggestions small {
+        font-size: 11px;
+    }
+
+    #chat-page .message.user {
+        max-width: 94%;
+    }
+}
+
+@media (max-width: 360px) {
+
+    #chat-page .composer {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    #chat-page .composer-tools {
+        padding: 6px;
+        gap: 5px;
+    }
+
+    #chat-page .composer-tools select {
+        font-size: 11px;
+    }
+
+    #chat-page .compose-row {
+        gap: 4px;
+        padding: 6px;
+    }
+
+    #chat-page .empty h1 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 780px) and (max-height: 500px) {
+
+    #chat-page .composer {
+        max-height: 65vh;
+        max-height: 65dvh;
+        overflow-y: auto;
+    }
+
+    #chat-page .empty {
+        margin-top: 0;
+    }
+}
+
+
+
+/* NEXUS_MOBILE_HEADER_ORDER_V4 */
+
+@media (max-width: 780px) {
+
+    #workspace main > header {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 5px !important;
+        padding: 0 8px !important;
+    }
+
+    #workspace main > header > #menu {
+        order: -10 !important;
+    }
+
+    #workspace main > header > .nx-header-title {
+        order: -9 !important;
+        flex: 1 1 0 !important;
+        min-width: 0;
+    }
+
+    #workspace main > header > button:not(#menu):not(#quick-theme-toggle) {
+        order: -8 !important;
+        flex: 0 0 auto !important;
+        min-height: 36px;
+        padding: 6px !important;
+        margin: 0 !important;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    #workspace main > header > #quick-theme-toggle {
+        order: -7 !important;
+        margin: 0 !important;
+    }
+
+    #workspace main > header > .nt-wrap {
+        order: -6 !important;
+        margin: 0 !important;
+    }
+
+    #workspace main > header #menu,
+    #workspace main > header #quick-theme-toggle,
+    #workspace main > header #notification-bell {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        min-height: 42px !important;
+        flex: 0 0 42px !important;
+        padding: 9px !important;
+    }
+
+    #workspace main > header #page-title {
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+
+
+/* NEXUS_MOBILE_SIDEBAR_V5 */
+
+@media (max-width: 780px) {
+
+    #workspace .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0 !important;
+        width: min(300px, 86vw) !important;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        box-sizing: border-box;
+
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        padding: 14px 12px;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        border-radius: 0 18px 18px 0;
+
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            transform .25s ease,
+            visibility .25s;
+
+        z-index: 1001;
+    }
+
+    #workspace .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+        box-shadow: 16px 0 50px #0005;
+    }
+
+    #workspace .sidebar-shade:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: rgba(0, 0, 0, .55);
+        backdrop-filter: blur(3px);
+        z-index: 1000;
+        touch-action: manipulation;
+        animation: nxSidebarShadeIn .2s ease;
+    }
+
+    #workspace .sidebar .brand {
+        flex-shrink: 0;
+        margin: 0;
+        padding: 4px 8px;
+        text-align: center;
+    }
+
+    #workspace .sidebar .brand-logo-v3 {
+        max-width: 100%;
+        max-height: 90px;
+        object-fit: contain;
+    }
+
+    #workspace .sidebar #new-chat {
+        min-height: 44px;
+        flex-shrink: 0;
+        border-radius: 10px;
+    }
+
+    #workspace .sidebar #chat-filter {
+        width: 100%;
+        min-height: 42px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+
+    #workspace .sidebar #chat-history-toggle {
+        min-height: 44px;
+        flex-shrink: 0;
+    }
+
+    #workspace .sidebar #chat-history-panel {
+        min-width: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #workspace .sidebar .side-bottom {
+        display: grid;
+        gap: 6px;
+        flex-shrink: 0;
+        min-width: 0;
+        padding-top: 10px;
+    }
+
+    #workspace .sidebar .side-bottom button {
+        min-height: 44px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        text-align: left;
+        border-radius: 9px;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+        touch-action: manipulation;
+    }
+
+    #workspace .sidebar .side-bottom button[hidden] {
+        display: none !important;
+    }
+
+    #workspace .sidebar .side-bottom button svg {
+        flex-shrink: 0;
+        width: 19px;
+        height: 19px;
+    }
+
+    #workspace .sidebar .side-bottom button.workspace-active {
+        border-color: var(--accent);
+        background: var(--hover);
+    }
+
+    #workspace .sidebar #logout {
+        min-height: 44px;
+        flex-shrink: 0;
+        margin-top: 6px;
+    }
+
+    #workspace .sidebar .chat-open {
+        min-width: 0;
+        min-height: 42px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    #workspace .sidebar .chat-action {
+        min-width: 32px;
+        min-height: 36px;
+        flex-shrink: 0;
+    }
+}
+
+@keyframes nxSidebarShadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 360px) {
+
+    #workspace .sidebar {
+        width: min(280px, 87vw) !important;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #workspace .sidebar .side-bottom button {
+        font-size: 12px;
+        padding: 9px 10px;
+    }
+}
+
+@media (max-width: 780px) and
+       (prefers-reduced-motion: reduce) {
+
+    #workspace .sidebar {
+        transition: none !important;
+    }
+
+    #workspace .sidebar-shade {
+        animation: none !important;
+    }
+}
+
+
+
+/* NEXUS_MOBILE_OVERFLOW_V6 */
+
+@media (max-width: 780px) {
+
+    #workspace {
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    #workspace > main {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        max-width: 100%;
+    }
+
+    #workspace main > header {
+        flex-shrink: 0;
+    }
+
+    #workspace #chat-page {
+        flex: 1 1 0;
+        min-height: 0;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #chat-page #messages {
+        flex: 1 1 0;
+        min-height: 0;
+        min-width: 0;
+        max-width: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior-y: contain;
+        scroll-padding-bottom: 12px;
+    }
+
+    #chat-page .message,
+    #chat-page .message-content,
+    #chat-page .markdown-body {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    #chat-page .message-content img,
+    #chat-page .markdown-body img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    #chat-page .markdown-body pre,
+    #chat-page .message-content pre {
+        max-width: 100%;
+        overflow-x: auto;
+        white-space: pre;
+        overscroll-behavior-x: contain;
+    }
+
+    #chat-page pre code {
+        white-space: pre;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    #chat-page .markdown-body table,
+    #chat-page .message-content table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    #chat-page .markdown-body th,
+    #chat-page .markdown-body td {
+        min-width: 85px;
+        padding: 8px 10px;
+        overflow-wrap: normal;
+    }
+
+    #chat-page .sources {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    #chat-page .sources a {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    #chat-page .composer {
+        flex-shrink: 0;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    #chat-page .compose-row {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    #workspace main > .page.panel {
+        min-height: 0;
+        min-width: 0;
+        max-width: 100%;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    #workspace .stats {
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+        gap: 10px;
+    }
+
+    #workspace .stat {
+        min-width: 0;
+        padding: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    #workspace .doc-row {
+        min-width: 0;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    #workspace #toast {
+        right: 10px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        max-width: calc(100vw - 20px);
+        box-sizing: border-box;
+    }
+
+    #workspace #gh-code,
+    #workspace #gh-files,
+    #workspace #data-table,
+    #workspace #mcp-result {
+        max-width: 100%;
+        overflow: auto;
+    }
+
+    #auth.auth {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 780px) and (max-height: 500px) {
+
+    #chat-page .composer {
+        max-height: 60vh;
+        max-height: 60dvh;
+        overflow-y: auto;
+    }
+
+    #chat-page .empty {
+        margin-top: 0;
+    }
+
+    #auth.auth {
+        align-content: start;
+    }
+}
+
+
+
+/* NEXUS_MOBILE_PERFORMANCE_V10 */
+
+@media (max-width: 780px) {
+
+    #workspace .sidebar-shade,
+    #workspace #nt-panel,
+    #workspace .composer,
+    #workspace main > header {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    #workspace .sidebar.open {
+        box-shadow: 8px 0 20px rgba(0,0,0,.22);
+    }
+
+    #workspace .sidebar {
+        transition:
+            transform .18s ease,
+            visibility .18s;
+    }
+
+    #workspace .sidebar-shade {
+        animation-duration: .15s;
+    }
+
+    #chat-page .suggestions button {
+        box-shadow: none;
+        transition: background-color .12s;
+    }
+
+    #chat-page .message img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    #chat-page .messages {
+        scroll-behavior: auto;
+    }
+
+    #chat-page .composer {
+        box-shadow: none;
+    }
+
+    #workspace .stat {
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 780px) and
+       (prefers-reduced-motion: reduce) {
+
+    #workspace .sidebar,
+    #workspace .sidebar-shade {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+/* NEXUS_CHAT_RENDERING_V12 */
+
+@media (max-width: 780px) {
+
+    @supports (content-visibility: auto) {
+
+        #chat-page #messages > .message:not(:last-child) {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 160px;
+        }
+
+        #chat-page #messages > .message:last-child {
+            content-visibility: visible;
+        }
+    }
+}
+
+/* NEXUS_RESPONSIVE_IMAGES_V25_4 */
+@media (max-width: 780px) and (max-resolution: 1.5dppx) {
+    #workspace main > section.page {
+        background-image: url("/static/images/nexus-watermark-mobile.webp?v=535c3393a62970e1") !important;
+    }
+}
+
+/* NEXUS_SESSION_CHECK_V26 */
+#auth[data-nx-stage="checking"] > .auth-card { display:none !important; }
+#auth:not([data-nx-stage="checking"]) > #nx-session-check { display:none !important; }
+#nx-session-check { text-align:center; padding:24px; color:var(--text); }
+#nx-session-check p { margin:0 0 12px; }
+#nx-session-retry[hidden] { display:none !important; }
+#auth .nx-welcome { animation:none !important; }

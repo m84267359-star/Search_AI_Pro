@@ -35,7 +35,89 @@
     outline-offset: 3px;
 }
 
-</style></head><body><main class="{{ 'manage' if kind=='manage' else '' }}"><img class="brand" src="/static/images/search-ai-logo.png" alt="Agentic Nexus">
+
+/* NEXUS_MOBILE_AUTH_V2 */
+
+@media (max-width: 780px) {
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 12px;
+        align-content: safe center;
+    }
+
+    main, main.manage {
+        width: 100%;
+        max-width: 470px;
+        min-width: 0;
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .brand {
+        width: 96px;
+        margin-bottom: 12px;
+    }
+
+    h1 {
+        font-size: 23px;
+        line-height: 1.3;
+    }
+
+    p {
+        font-size: 14px;
+    }
+
+    .panel {
+        padding: 13px;
+        margin: 12px 0;
+    }
+
+    .nx-owner-head {
+        gap: 10px;
+    }
+
+    .nx-owner-head > div {
+        min-width: 0;
+    }
+
+    .nx-owner-head strong {
+        font-size: 17px;
+    }
+
+    .nx-owner-head p {
+        font-size: 12px;
+    }
+
+    .nx-contact a {
+        font-size: 13px;
+        gap: 9px;
+        min-height: 36px;
+    }
+
+    .nx-contact a span {
+        overflow-wrap: anywhere;
+    }
+
+    .nx-request-code {
+        min-height: 44px;
+        text-align: center;
+    }
+
+    .nx-request-code svg {
+        flex-shrink: 0;
+    }
+
+    input {
+        font-size: 16px;
+    }
+
+    button {
+        min-height: 46px;
+    }
+}
+
+</style></head><body><main class="{{ 'manage' if kind=='manage' else '' }}"><img class="brand" src="/static/images/search-ai-logo.webp" alt="Agentic Nexus">
 <!-- NEXUS_SHARED_TOTP_V5 -->
 {% if kind=='manage' %}<h1>Owner Authentication</h1><p>Protection is active. All users need a fresh 6-digit code from your mobile Authenticator after their normal login. A code can be accepted only once.</p><p>Never share the QR code or secret. Give a current code only to the person you intend to admit. Anyone who obtains that code could use it first.</p><p><a href="/?page=settings">Back to Settings</a></p><p><small>To change phones, use the private server terminal reset command. No browser reset is available.</small></p>
 {% elif kind=='setup' %}<h1>Owner Authentication</h1><p>Connect your mobile Authenticator once. Other accounts cannot use the workspace before setup is complete.</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="setup"><button>Generate authentication QR</button></form><p><a href="/?page=settings">Back to Settings</a></p>
