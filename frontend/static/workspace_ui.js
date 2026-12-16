@@ -1745,14 +1745,24 @@
 
         toggle.id = "auth-password-toggle";
         toggle.type = "button";
-        toggle.textContent = "Show";
+        toggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="1.7"
+stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>`;
         toggle.setAttribute("aria-label", "Show password");
         toggle.setAttribute("aria-pressed", "false");
 
         function hidePassword() {
 
             password.type = "password";
-            toggle.textContent = "Show";
+            toggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="1.7"
+stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>`;
             toggle.setAttribute("aria-label", "Show password");
             toggle.setAttribute("aria-pressed", "false");
         }
@@ -1762,7 +1772,11 @@
             if (password.type === "password") {
 
                 password.type = "text";
-                toggle.textContent = "Hide";
+                toggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="1.7"
+stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 3l18 18M10 5h2c6 0 10 7 10 7a15 15 0 0 1-3 4M6 6C3 9 2 12 2 12s4 7 10 7a10 10 0 0 0 5-1"/>
+</svg>`;
                 toggle.setAttribute("aria-label", "Hide password");
                 toggle.setAttribute("aria-pressed", "true");
 

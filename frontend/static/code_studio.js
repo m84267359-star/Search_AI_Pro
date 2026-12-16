@@ -1139,7 +1139,70 @@ for(const side of ['left','right']){
  handle.addEventListener('pointermove',e=>{if(!handle.hasPointerCapture(e.pointerId))return;const rect=layout.getBoundingClientRect();resize(side==='left'?e.clientX-rect.left:rect.right-e.clientX);});
  handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const pane=layout.querySelector(side==='left'?'.cs-explorer':'.cs-assistant');resize(pane.clientWidth+(e.key==='ArrowRight'?16:-16)*(side==='left'?1:-1));});
 }
-const loader=document.createElement('script');loader.src='/static/vendor/monaco/vs/loader.js';loader.onload=startMonaco;loader.onerror=()=>{};document.head.append(loader);
+
+// NEXUS_MONACO_LAZY_LOADING_V7
+
+let monacoRequested = false;
+
+function loadMonacoWhenVisible() {
+    const workspace = el('workspace');
+
+    if (!workspace || workspace.hidden || !visible()) {
+        return;
+    }
+
+    if (monacoEditor) {
+        monacoEditor.layout();
+        return;
+    }
+
+    if (monacoRequested) {
+        return;
+    }
+
+    monacoRequested = true;
+
+    if (window.require && window.require.config) {
+        startMonaco();
+        return;
+    }
+
+    const loader = document.createElement('script');
+
+    loader.id = 'nexus-monaco-loader';
+    loader.src = '/static/vendor/monaco/vs/loader.js';
+    loader.async = true;
+
+    loader.onload = startMonaco;
+
+    loader.onerror = () => {
+        monacoRequested = false;
+        loader.remove();
+
+        console.warn(
+            'Monaco could not load. Basic editor remains available.'
+        );
+    };
+
+    document.head.append(loader);
+}
+
+const monacoPageObserver = new MutationObserver(
+    loadMonacoWhenVisible
+);
+
+monacoPageObserver.observe(page, {
+    attributes: true,
+    attributeFilter: ['hidden']
+});
+
+monacoPageObserver.observe(el('workspace'), {
+    attributes: true,
+    attributeFilter: ['hidden']
+});
+
+loadMonacoWhenVisible();
+
 })();
 
 

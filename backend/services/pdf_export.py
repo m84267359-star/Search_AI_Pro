@@ -48,7 +48,10 @@ ALLOWED_TAGS = [
 
 
 
-def render_markdown(text):
+from .pdf_math import PdfMathExtension, render_pdf_math
+
+# NEXUS_PDF_MATH_V25_2_1
+def render_markdown(text, math_slots=None):
 
     html = markdown.markdown(
 
@@ -63,8 +66,7 @@ def render_markdown(text):
             "codehilite",
 
             "sane_lists"
-
-        ],
+        ] + ([PdfMathExtension(math_slots)] if math_slots is not None else []),
 
         extension_configs={
 
@@ -121,6 +123,7 @@ def generate_chat_pdf(title, messages):
     sections = []
 
     diagrams = []
+    math_slots = []
 
     def diagram_placeholder(match):
 
@@ -162,7 +165,7 @@ def generate_chat_pdf(title, messages):
 
                 r"(?m)^ {0,3}```mermaid[ \t]*\n([\s\S]*?)^ {0,3}```[ \t]*$",
 
-                diagram_placeholder, msg["content"], flags=re.I))
+                diagram_placeholder, msg["content"], flags=re.I), math_slots)
 
 
 
@@ -717,6 +720,9 @@ def generate_chat_pdf(title, messages):
 
 
         try:
+
+            if math_slots:
+                document = render_pdf_math(browser, document, math_slots)
 
             if diagrams:
 

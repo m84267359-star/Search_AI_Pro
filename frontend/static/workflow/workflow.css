@@ -232,7 +232,7 @@
             rgba(128,128,128,0.25) 1px,
             transparent 1px
         ),
-        url('/static/images/nexus-watermark.png') !important;
+        url('/static/images/nexus-watermark.webp') !important;
 
     background-size:
         20px 20px,
@@ -919,7 +919,7 @@
     width: var(--wf-logo-size,480px);
     height: var(--wf-logo-size,480px);
     transform: translate(-50%,-50%);
-    background: url('/static/images/nexus-watermark.png') center / contain no-repeat;
+    background: url('/static/images/nexus-watermark.webp') center / contain no-repeat;
     pointer-events: none;
     z-index: 0;
 }
@@ -946,7 +946,7 @@
 
 /* NEXUS_FIXED_WATERMARK_SCHEDULE_V2 */
 #workflow-builder-page #wf-canvas {
-    background-image: radial-gradient(rgba(128,128,128,.25) 1px, transparent 1px), url('/static/images/nexus-watermark.png') !important;
+    background-image: radial-gradient(rgba(128,128,128,.25) 1px, transparent 1px), url('/static/images/nexus-watermark.webp') !important;
     background-size: 20px 20px, contain !important;
     background-position: 0 0, center center !important;
     background-repeat: repeat, no-repeat !important;
