@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 
 from dotenv import load_dotenv
@@ -108,3 +108,53 @@ def limit_history(messages):
         return []
 
     return messages[-maximum:]
+
+
+# NEXUS_WORKFLOW_BUDGET_V1
+def _original_workflow_request_budget(prompt, context):
+    """Keep evidence and complex tasks intact; optimize explicit short requests."""
+    import json
+    original = get_output_limit(prompt, document=bool(context))
+    if os.getenv('TOKEN_OPTIMIZATION', 'true').lower() != 'true':
+        return original, context
+    # Only remove exact duplicates; never drop other fields or sources.
+    if context:
+        try:
+            data = json.loads(context)
+        except (ValueError, TypeError):
+            data = None
+        if isinstance(data, dict) and set(data) == {'answer'} and data['answer'] == prompt.strip():
+            context = ''
+    if classify_task(prompt) in ('coding', 'complex'):
+        return original, context
+    # Explicit bounded requests only. Do not shrink long-form research by default.
+    match = re.search(r'\b(?:in|under|within|about|at most|maximum(?: of)?)\s+(\d{1,3})\s+words?\b', prompt, re.I)
+    if match and 1 <= int(match.group(1)) <= 100:
+        return min(original, get_output_limit('hello') if int(match.group(1)) <= 15 else get_output_limit('what is AI?')), context
+    if not context:
+        return get_output_limit(prompt), context
+    return original, context
+
+
+# NEXUS_TRIGGER_CONTEXT_V2
+def workflow_request_budget(prompt, context):
+    import os
+    import json
+
+    if os.getenv("TOKEN_OPTIMIZATION", "true").lower() == "true":
+        if context and isinstance(prompt, str):
+            try:
+                data = json.loads(context)
+            except (ValueError, TypeError):
+                data = None
+
+            if (
+                isinstance(data, dict)
+                and set(data) == {"answer", "message"}
+                and isinstance(data["answer"], str)
+                and data["answer"].strip() == prompt.strip()
+                and data["message"] == "Workflow started"
+            ):
+                context = ""
+
+    return _original_workflow_request_budget(prompt, context)

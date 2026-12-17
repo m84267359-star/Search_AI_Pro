@@ -36,6 +36,11 @@ logger = logging.getLogger(__name__)
 
 def safe_node_error(exc, kind):
     # Do not expose raw exception text, request URLs, or credentials.
+    if kind == 'email':
+        from workflows.workflow_approvals import DeliveryInputError
+        if isinstance(exc, DeliveryInputError):
+            return str(exc)
+        return 'Email preparation failed. Check the connected Gmail account and node configuration.'
     if kind not in ('agent', 'search'):
         return 'Node execution failed.'
     provider = 'Gemini' if kind == 'agent' else 'Tavily'

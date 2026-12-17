@@ -6,7 +6,7 @@
     const modules = {
     "workflow-builder-tab": [
         "/static/workflow/node_editor.js?v=1",
-        "/static/workflow/builder.js?v=1"
+        "/static/workflow/builder.js?v=a1ac692b32bc"
     ],
     "code-studio-tab": [
         "/static/code_studio.js?v=lazy-loading-7"
@@ -55,7 +55,7 @@
     // NEXUS_LAZY_CSS_V21
 
     const moduleStyles = {
-    "workflow-builder-tab": "/static/workflow/workflow.css?v=1",
+    "workflow-builder-tab": "/static/workflow/workflow.css?v=8a9571b540d1",
     "code-studio-tab": "/static/code_studio.css?v=local-runner-1",
     "jobs-tab": "/static/job_agent.css?v=2",
     "website-testing-tab": "/static/website_testing.css?v=35"

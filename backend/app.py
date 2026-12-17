@@ -35,7 +35,7 @@ DB = Path(os.getenv('DATABASE_PATH', str(ROOT / 'search_ai_pro.db')))
 UPLOADS = ROOT / 'uploads'
 UPLOADS.mkdir(exist_ok=True)
 from core.model_router import (MODELS, ECONOMY_MODEL, get_model_candidates,
-                          can_fallback, mark_unavailable)
+                          can_fallback, mark_unavailable, normalize_saved_model, fallback_enabled, provider_model_id, explicit_thinking_level)
 
 DEFAULT_MODEL = os.getenv(
     "GEMINI_MODEL",
@@ -47,9 +47,14 @@ if DEFAULT_MODEL not in MODELS:
 
 # TOKEN_OPTIMIZATION_V2
 from core.token_manager import classify_task, get_output_limit
+from services.token_chat_gateway import metered_chat_stream
+from services.token_quota import QuotaDenied
 
 
 def get_thinking_config(model, task):
+    profile_level = explicit_thinking_level(model)
+    if profile_level is not None:
+        return types.ThinkingConfig(thinking_level=profile_level)
     if model != "gemini-3.1-flash-lite":
         return None
     level = {"greeting": "minimal", "simple": "minimal",
@@ -338,7 +343,9 @@ def logout():
 @login_required
 def get_settings():
     s = db().execute('SELECT model,instructions,theme FROM settings WHERE user_id=:p0', {'p0': int(current_user.id)}).fetchone()
-    return jsonify(**dict(s), models=sorted(MODELS))
+    values = dict(s)
+    values["model"] = normalize_saved_model(values["model"])
+    return jsonify(**values, models=sorted(MODELS))
 
 
 @app.put('/api/settings')
@@ -823,7 +830,7 @@ def delete_document(doc_id):
 
 
 def price(model, input_tokens, output_tokens):
-    key = model.upper().replace('-', '_').replace('.', '_')
+    key = provider_model_id(model).upper().replace('-', '_').replace('.', '_')
     a = float(os.getenv(f'PRICE_{key}_INPUT', '0'))
     b = float(os.getenv(f'PRICE_{key}_OUTPUT', '0'))
     return round((input_tokens * a + output_tokens * b) / 1_000_000, 8)
@@ -951,12 +958,9 @@ def chat_stream(chat_id):
 
     inputs.append({'role': 'user', 'content': user_prompt})
 
-    selected_model = data.get("model", settings["model"])
+    selected_model = data.get("model", normalize_saved_model(settings["model"]))
     if not isinstance(selected_model, str) or selected_model not in MODELS:
         return fail("Invalid model selected")
-
-    if selected_model not in MODELS:
-        selected_model = DEFAULT_MODEL
 
     candidates = get_model_candidates(selected_model)
     if not candidates:
@@ -1048,42 +1052,43 @@ def chat_stream(chat_id):
                         tools=None
                     )
 
-                    stream = client.models.generate_content_stream(
-                        model=model,
-                        contents=contents,
-                        config=config
-                    )
+                    with closing(metered_chat_stream(
+                        client, user_id=user_id, model=model,
+                        provider_model=provider_model_id(model), contents=contents,
+                        config=config, input_text=instructions + "\n" + "\n".join(item["content"] for item in inputs),
+                        has_image=image_bytes is not None,
+                    )) as stream:
+                        for chunk in stream:
+                            delta = chunk.text or ""
 
-                    for chunk in stream:
-                        delta = chunk.text or ""
+                            if delta:
+                                answer += delta
+                                yield emit("delta", {"text": delta})
 
-                        if delta:
-                            answer += delta
-                            yield emit("delta", {"text": delta})
+                            for source in extract_sources(chunk):
+                                if not any(
+                                    s["url"] == source["url"]
+                                    for s in sources
+                                ):
+                                    sources.append(source)
 
-                        for source in extract_sources(chunk):
-                            if not any(
-                                s["url"] == source["url"]
-                                for s in sources
-                            ):
-                                sources.append(source)
+                            usage = getattr(chunk, "usage_metadata", None)
 
-                        usage = getattr(chunk, "usage_metadata", None)
+                            if usage:
+                                input_tokens = int(
+                                    getattr(usage, "prompt_token_count", 0) or 0
+                                )
+                                output_tokens = int(
+                                    getattr(usage, "candidates_token_count", 0) or 0
+                                ) + int(
+                                    getattr(usage, "thoughts_token_count", 0) or 0
+                                )
 
-                        if usage:
-                            input_tokens = int(
-                                getattr(usage, "prompt_token_count", 0) or 0
-                            )
-                            output_tokens = int(
-                                getattr(usage, "candidates_token_count", 0) or 0
-                            ) + int(
-                                getattr(usage, "thoughts_token_count", 0) or 0
-                            )
                     if not answer.strip():
                         raise RuntimeError("Model returned no text")
                     break
                 except Exception as provider_error:
-                    if selected_model == "auto" and can_fallback(provider_error):
+                    if fallback_enabled(selected_model) and can_fallback(provider_error):
                         mark_unavailable(model)
                         if not answer and attempt < len(candidates):
                             print(f"Auto fallback: {model} -> {candidates[attempt]}")
@@ -1116,6 +1121,8 @@ def chat_stream(chat_id):
                 "estimated_cost": estimated_cost
             })
 
+        except QuotaDenied as error:
+            yield emit("error", {"error": str(error)})
         except Exception as error:
             app.logger.exception("Gemini streaming failed")
 
@@ -1421,12 +1428,42 @@ register_notification_routes(app, limiter, csrf_required)
 from agents.code_studio import register_code_studio
 register_code_studio(app, db, csrf_required, limiter)
 
+# NEXUS_TOKEN_MANAGEMENT_API_V1
+from services.token_routes import register_token_routes
+register_token_routes(app, limiter)
+
+# NEXUS_TOKEN_WRITE_API_V1
+from services.token_write_routes import register_token_write_routes
+register_token_write_routes(app, limiter, csrf_required)
+
+
 if __name__ == "__main__":
-     _scheduler_engine.start()
-     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=False,
-        use_reloader=False,
-        threaded=True
-    )
+    # NEXUS_MANAGED_WORKER_V1: local development only, not WSGI imports.
+    import threading
+    from workflows.workflow_worker import serve
+    worker_stop = threading.Event()
+    worker_thread = None
+
+    def supervise_worker():
+        while not worker_stop.is_set():
+            try:
+                serve(app, _visual_runner, stop=worker_stop, managed=True)
+            except Exception:
+                app.logger.warning("Managed workflow worker unavailable; inspect worker status.")
+            # Do not reclaim stale runs or repeat uncertain external deliveries.
+            worker_stop.wait(5)
+
+    try:
+        _scheduler_engine.start()
+        if os.getenv('NEXUS_PRODUCTION', '').lower() != 'true' and os.getenv('NEXUS_AUTO_WORKER', 'true').lower() == 'true':
+            worker_thread = threading.Thread(target=supervise_worker, name='nexus-managed-worker', daemon=False)
+            worker_thread.start()
+        app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False, threaded=True)
+    finally:
+        worker_stop.set()
+        try:
+            _scheduler_engine.shutdown(wait=False)
+        finally:
+            if worker_thread is not None:
+                print("Stopping workflow worker safely; active run may finish.", flush=True)
+                worker_thread.join()

@@ -76,15 +76,16 @@ def run_job(app, runner, job):
         log.warning('Workflow worker execution interrupted: %s; inspect run before offline recovery', rid)
 
 
-def serve(app, runner):
+def serve(app, runner, stop=None, managed=False):
     worker_id = uuid4().hex
-    stop = threading.Event()
+    stop = stop if stop is not None else threading.Event()
     heartbeat_stop = threading.Event()
     state_lock = threading.Lock()
     active = None
     # Signal handlers only request graceful shutdown; a started node may finish.
-    for signum in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(signum, lambda *_: stop.set())
+    if not managed:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(signum, lambda *_: stop.set())
 
     def publish():
         # Serialize state changes and heartbeat writes to avoid stale state overwrites.
@@ -99,7 +100,15 @@ def serve(app, runner):
             except Exception:
                 log.warning('Workflow worker heartbeat unavailable')
 
-    publish()  # Fail before claiming any work if schema/configuration is missing.
+    if managed:
+        # Check and register under the same shared database write lock.
+        with database_session(write_lock=True) as conn:
+            status = worker_status(conn)
+            if any(row['state'] != 'stopped' and not row['stale'] for row in status['workers']):
+                return False
+            heartbeat(conn, worker_id, 'idle')
+    else:
+        publish()  # Fail before claiming work if schema/configuration is missing.
     thread = threading.Thread(target=pulse, name='workflow-heartbeat', daemon=True)
     thread.start()
     print('Workflow worker started:', worker_id, flush=True)
@@ -108,12 +117,12 @@ def serve(app, runner):
             try:
                 with state_lock:
                     with database_session(write_lock=True) as conn:
-                        job = claim_next(conn)
+                        job = None if stop.is_set() else claim_next(conn)
                         if job:
                             heartbeat(conn, worker_id, 'busy', job['id'])
                     active = job['id'] if job else None
                 if not job:
-                    stop.wait(2)
+                    stop.wait(0.5)
                     continue
                 print('Claimed workflow run:', job['id'], flush=True)
                 try:
@@ -132,6 +141,7 @@ def serve(app, runner):
             with database_session(write_lock=True) as conn:
                 heartbeat(conn, worker_id, 'stopped')
         print('Workflow worker stopped.', flush=True)
+    return True
 
 
 def result_snapshot(conn, uid, wid, rid):

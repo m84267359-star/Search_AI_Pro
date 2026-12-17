@@ -39,7 +39,9 @@ def validate_delivery(kind, config):
     keys = ('recipient','subject','message') if kind == 'email' else ('message',)
     for key in keys:
         value = config.get(key,'')
-        if not isinstance(value,str) or not value.strip() or len(value)>4000:
+        maximum = 50000 if kind == 'email' and key == 'message' else 4000
+        optional = kind == 'email' and key in ('subject','message')
+        if not isinstance(value,str) or (not optional and not value.strip()) or len(value)>maximum:
             raise ValueError('Enter valid '+key+'.')
 
 
@@ -61,30 +63,73 @@ def automatic_delivery_allowed(conn,uid,kind):
             raise ValueError('Enable automatic Telegram delivery in your account settings first.')
 
 
+class DeliveryInputError(ValueError):
+    """Only fixed, user-safe messages may be exposed by the run route."""
+
+
 def prepare(conn, uid, run_id, node, previous):
     kind, config = node['node_type'], node['config']
     validate_delivery(kind,config)
-    def mapped(key):
-        value = map_parameters(config.get(key,''),previous)
-        if not isinstance(value,str) or not value.strip() or len(value)>4000 or '{{' in value:
-            raise ValueError('Invalid resolved '+key+'.')
+    def mapped(key, maximum=4000):
+        try:
+            value = map_parameters(config.get(key,''),previous)
+        except ValueError:
+            raise DeliveryInputError('Email input mapping could not be resolved.' if kind == 'email' else 'Telegram input mapping could not be resolved.') from None
+        if kind == 'email' and key == 'message' and isinstance(value,(dict,list)):
+            value = json.dumps(value,ensure_ascii=False,allow_nan=False)
+        if not isinstance(value,str) or not value.strip() or len(value)>maximum or '{{' in value:
+            raise DeliveryInputError('Invalid resolved '+key+'.')
         return value
-    payload = {'channel':kind,'destination':destination(conn,uid,kind),'message':mapped('message')}
     if kind == 'email':
         from agents.gmail_service import normalize_recipients
-        payload['recipients'] = normalize_recipients([mapped('recipient')])
-        subject = mapped('subject')
+        data = previous.get('answer',previous) if isinstance(previous,dict) else previous
+        if config.get('attachment') == 'pdf' and (not config.get('message','').strip() or config.get('message','').strip() == '{{input}}'):
+            message = 'Please find the generated PDF report attached.\n\nRegards,\nAgentic Nexus'
+        elif config.get('message','').strip():
+            message = mapped('message',50000)
+        else:
+            value = data.get('body',data.get('message',data)) if isinstance(data,dict) else data
+            if isinstance(value,(dict,list)) and value:
+                value = json.dumps(value,ensure_ascii=False,allow_nan=False)
+            if not isinstance(value,str) or not value.strip():
+                raise DeliveryInputError('Previous node has no email message.')
+            if len(value)>50000:
+                raise DeliveryInputError('Email message exceeds 50000 characters.')
+            message = value
+        if config.get('subject','').strip():
+            subject = mapped('subject',200)
+        else:
+            candidate = data.get('subject','') if isinstance(data,dict) else ''
+            if not candidate and isinstance(previous,dict):
+                candidate = previous.get('query','')
+            subject = ' '.join(candidate.split())[:200] if isinstance(candidate,str) else ''
+            if not subject or '{{' in subject:
+                subject = 'Agentic Nexus workflow result'
         if len(subject)>200 or '\r' in subject or '\n' in subject:
-            raise ValueError('Invalid subject.')
-        payload['subject'] = subject
+            raise DeliveryInputError('Invalid subject.')
+        try:
+            recipients = normalize_recipients([mapped('recipient')])
+        except DeliveryInputError:
+            raise
+        except ValueError:
+            raise DeliveryInputError('Enter a valid recipient email address.') from None
+        try:
+            account = destination(conn,uid,kind)
+        except ValueError:
+            raise DeliveryInputError('Connect your email account first.') from None
+        payload = {'channel':kind,'destination':account,'message':message,'recipients':recipients,'subject':subject}
         if config.get('attachment') == 'pdf':
             doc = previous.get('document',{})
             row = fetch_one(conn, "SELECT id,filename,format,size_bytes FROM visual_workflow_documents WHERE id=:id AND run_id=:run", {'id':doc.get('id'),'run':run_id})
             if not row or row['format']!='pdf':
-                raise ValueError('Connect a PDF document node immediately before Email.')
+                raise DeliveryInputError('Connect a PDF document node immediately before Email.')
             payload['document']=row
-    elif len(payload['message'].encode('utf-16-le'))//2>4096:
-        raise ValueError('Telegram message exceeds 4096 UTF-16 units.')
+            if not config.get('message','').strip() or config.get('message','').strip() == '{{input}}':
+                payload['message'] = 'Hello,\n\nPlease find attached the PDF report: ' + subject + '.\n\nRegards,\nAgentic Nexus'
+    else:
+        payload = {'channel':kind,'destination':destination(conn,uid,kind),'message':mapped('message')}
+        if len(payload['message'].encode('utf-16-le'))//2>4096:
+            raise ValueError('Telegram message exceeds 4096 UTF-16 units.')
     return payload
 
 

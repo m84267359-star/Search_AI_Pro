@@ -4,6 +4,7 @@ from data_tools.data_loader import load_dataset
 from data_tools.data_analyzer import analyze_dataset
 from data_tools.chart_generator import generate_chart
 from .data_analyst_agent import DataAnalystAgent
+from services.token_agent_gateway import token_agent_scope, QuotaDenied
 import json
 
 
@@ -55,7 +56,10 @@ def register_data_routes(app, limiter, csrf_required, db, price, stamp):
         except Exception:
             return jsonify(error='Invalid dataset or prompt'), 400
         try:
-            result = DataAnalystAgent().analyze(df,prompt)
+            with token_agent_scope(int(current_user.id), "agent:data"):
+                result = DataAnalystAgent().analyze(df,prompt)
+        except QuotaDenied as exc:
+            return jsonify(error=str(exc), code="TOKEN_QUOTA_DENIED"), 429
         except ValueError:
             return jsonify(error='Dataset summary too large or invalid'), 400
         except Exception:

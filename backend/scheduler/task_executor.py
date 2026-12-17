@@ -17,7 +17,9 @@ def execute_task(task):
         raise ValueError('Invalid task owner')
     if kind == 'agent' and target in AGENTS:
         from agents.agent_router import run_agent
-        return run_agent(target, task['prompt'])
+        from services.token_agent_gateway import token_agent_scope
+        with token_agent_scope(owner, 'scheduled:' + target):
+            return run_agent(target, task['prompt'])
     if kind != 'mcp' or target not in TOOLS:
         raise ValueError('Unsupported scheduled capability')
     args = json.loads(task['arguments'])

@@ -40,4 +40,19 @@ def monitor_snapshot(conn, uid, wid, run_id=None):
         for step in steps:
             if step['status']=='pending': step['status']='cancelled'
     terminal={'completed','failed','skipped','cancelled'}
-    return {'run':row,'steps':steps,'processed':sum(s['status'] in terminal for s in steps),'total':len(steps),'definition_matches':matches}
+    from datetime import datetime, timezone
+    current_time = datetime.now(timezone.utc)
+    def parse_time(value):
+        return datetime.fromisoformat(value) if value else None
+    submitted = parse_time(row['started_at'])
+    finished = parse_time(row['finished_at']) or current_time
+    starts = [parse_time(s['started_at']) for s in steps if s['started_at']]
+    first_step = min(starts) if starts else None
+    queue_seconds = max(0, (min(first_step or finished, finished) - submitted).total_seconds())
+    execution_seconds = max(0, (finished - first_step).total_seconds()) if first_step else 0
+    # This is wall time after the first step, including any approval pauses.
+    from workflows.workflow_worker import worker_status
+    workers = worker_status(conn)['workers']
+    available = any(w['state'] in ('idle', 'busy') and not w['stale'] for w in workers)
+    return {'run':row,'steps':steps,'processed':sum(s['status'] in terminal for s in steps),'total':len(steps),'definition_matches':matches,
+            'worker_online':available,'queue_seconds':round(queue_seconds,2),'execution_seconds':round(execution_seconds,2)}

@@ -1754,11 +1754,32 @@ document.getElementById('workflow-builder-tab')
             canvas.querySelectorAll('.wf-flow-node').forEach(el => el.classList.remove(...monitorClasses));
         }
     }
+    // NEXUS_MONITOR_CLOSE_V2
+    function renderMonitorPanel(...children) {
+        const heading = children[0]?.tagName === 'H3'
+            ? children.shift() : element('h3', 'Execution monitor');
+        const close = makeButton('\u00D7', () => {
+            stopMonitor(true);
+            revealWorkflowSection(canvas);
+        }, 'wf-monitor-close');
+        close.title = 'Close execution monitor';
+        close.setAttribute('aria-label', close.title);
+        Object.assign(heading.style, {
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px'
+        });
+        Object.assign(close.style, {
+            background: 'transparent', color: 'inherit', border: '1px solid #64748b',
+            borderRadius: '7px', width: '32px', height: '32px', flexShrink: '0',
+            fontSize: '22px', cursor: 'pointer', padding: '0'
+        });
+        heading.append(close);
+        monitorPanel.replaceChildren(heading, ...children);
+    }
     function showMonitor(data) {
         monitorPanel.hidden = false;
         stopControl.hidden = true;
         stopControl.replaceChildren();
-        if (!data.run) { canvasExecution=null;paintExecution();monitorPanel.replaceChildren(element('p','No execution yet.')); return; }
+        if (!data.run) { canvasExecution=null;paintExecution();renderMonitorPanel(element('p','No execution yet.')); return; }
         canvasExecution=data;
         const run = data.run;
         const wid = workflowId;
@@ -1777,7 +1798,16 @@ document.getElementById('workflow-builder-tab')
             stopControl.hidden = false;
         }
         const seconds = Math.max(0, Math.floor(((run.finished_at ? Date.parse(run.finished_at) : Date.now()) - Date.parse(run.started_at))/1000));
-        monitorPanel.replaceChildren(element('h3','Execution: ' + run.status),element('p',`${data.processed} / ${data.total} nodes processed | ${seconds}s elapsed`));
+        const timing = Number.isFinite(data.queue_seconds) && Number.isFinite(data.execution_seconds)
+            ? `Queue / startup: ${data.queue_seconds.toFixed(1)}s | Since first node: ${data.execution_seconds.toFixed(1)}s`
+            : `${seconds}s elapsed`;
+        renderMonitorPanel(element('h3','Execution: ' + run.status),element('p',`${data.processed} / ${data.total} nodes processed | ${timing}`));
+        if (run.status === 'queued' && data.worker_online === false) {
+            const warning = element('p','Workflow worker offline. Execution is queued; check the application terminal.');
+            warning.setAttribute('role','status');
+            warning.style.color = '#f59e0b';
+            monitorPanel.append(warning);
+        }
         const progress = document.createElement('progress');
         progress.max = Math.max(1,data.total); progress.value = data.processed;
         monitorPanel.append(progress);
@@ -1818,7 +1848,7 @@ document.getElementById('workflow-builder-tab')
         let pinned = runId;
         let presented = null;
         monitorPanel.hidden = false;
-        monitorPanel.replaceChildren(element('p','Loading execution monitor...'));
+        renderMonitorPanel(element('p','Loading execution monitor...'));
         revealWorkflowSection(monitorPanel);
         async function poll() {
             if (epoch !== monitorEpoch || workflowId !== wid || page.hidden) { if (epoch === monitorEpoch) stopMonitor(true); return; }
@@ -1827,7 +1857,7 @@ document.getElementById('workflow-builder-tab')
                 if (epoch !== monitorEpoch || workflowId !== wid) return;
                 if (!data.run || data.run.id === exclude) {
                     monitorPanel.hidden = false;
-                    monitorPanel.replaceChildren(element('p','Waiting for execution...'));
+                    renderMonitorPanel(element('p','Waiting for execution...'));
                 } else {
                     pinned = data.run.id;
                     showMonitor(data);
@@ -1849,7 +1879,7 @@ document.getElementById('workflow-builder-tab')
             } catch (error) {
                 if (epoch !== monitorEpoch || workflowId !== wid) return;
                 monitorPanel.hidden = false;
-                monitorPanel.replaceChildren(element('p','Monitoring disconnected. Retrying...'));
+                renderMonitorPanel(element('p','Monitoring disconnected. Retrying...'));
             }
             if (epoch === monitorEpoch) monitorTimer = setTimeout(poll,4000);
         }
@@ -1947,6 +1977,10 @@ document.getElementById('workflow-builder-tab')
     const runButton = makeButton(
         '\u25B6 Run Workflow',
         () => {
+            if (canvasExecution?.run && ['queued','running','waiting_approval'].includes(canvasExecution.run.status)) {
+                toast('Workflow is already active. Use Live Monitor.');
+                return;
+            }
             if (!workflowId || hasChanges()) {
                 toast('Save your workflow before running.');
                 return;
@@ -1983,6 +2017,7 @@ document.getElementById('workflow-builder-tab')
                             element('h3', 'Execution Error'),
                             element('p', error.message)
                         );
+                        if (error.message === 'Workflow is already running.') startMonitor(workflowId);
                     }
                 } finally {
                     runButton.textContent = '\u25B6 Run Workflow';
@@ -3138,10 +3173,10 @@ document.getElementById('workflow-builder-tab')
     historyReady=true; resetEditHistory();
     canvas.addEventListener('wheel',e=>{
         if(e.target.closest('.wf-view-tools,.wf-minimap'))return;
-        if (!e.ctrlKey && !e.shiftKey) return;
+        if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
         e.preventDefault();
         const unit=e.deltaMode===1?16:e.deltaMode===2?canvas.clientWidth:1;
-        if(e.shiftKey && !e.ctrlKey){
+        if(e.shiftKey){
             view.x-=(e.deltaX || e.deltaY)*unit;
             updateView(); return;
         }
@@ -3363,6 +3398,8 @@ document.getElementById('workflow-builder-tab')
 
             button.addEventListener('click', () => {
                 panel.hidden = true;
+                const monitor = page.querySelector('.wf-monitor-panel:not([hidden])');
+                monitor?.querySelector('.wf-monitor-close')?.click();
                 page.querySelector('#wf-canvas')?.scrollIntoView({
                     behavior: 'smooth',
                     block: 'start'

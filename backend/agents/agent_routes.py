@@ -3,6 +3,7 @@ from flask import jsonify, request, current_app
 from flask_login import login_required, current_user
 from .agent_registry import list_agents
 from .agent_router import run_agent
+from services.token_agent_gateway import token_agent_scope, QuotaDenied
 
 
 def register_agent_routes(app, limiter, csrf_required, db, price, stamp):
@@ -70,7 +71,10 @@ def register_agent_routes(app, limiter, csrf_required, db, price, stamp):
                 )
 
         try:
-            result = run_agent(agent_id, execution_prompt)
+            with token_agent_scope(int(current_user.id), "agent:" + agent_id):
+                result = run_agent(agent_id, execution_prompt)
+        except QuotaDenied as exc:
+            return jsonify(error=str(exc), code="TOKEN_QUOTA_DENIED"), 429
         except ValueError:
             return jsonify(error='Invalid request or agent is not available'), 400
         except Exception as exc:

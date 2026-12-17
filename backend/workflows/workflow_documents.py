@@ -98,11 +98,18 @@ def generate_document(config, previous, results):
     if kind == "pdf":
         # Use the existing branded renderer, with untrusted input as plain text.
         # No executable diagram markup or remote assets are accepted here.
-        from services.pdf_export import generate_chat_pdf
+        from workflows.report_renderer import render_report
         content = as_text(data)
         if not content.strip() or len(content) > 100000:
             raise ValueError("PDF content must contain 1-100000 characters.")
-        blob = generate_chat_pdf(title, [{"role": "user", "content": content, "sources": "[]"}])
+        if title == "Agentic Nexus Report":
+            heading = re.match(r"^\s*#{1,6}\s+([^\n]+)", content)
+            if heading:
+                title = heading.group(1).strip()[:120] or title
+        stem = re.sub(r"[^a-zA-Z0-9_-]+", "_", title).strip("_-")[:80] or "Report"
+        stem = re.sub(r"^(?:Agentic_Nexus_)+", "", stem, flags=re.I) or "Report"
+        filename = "Agentic_Nexus_" + stem + ".pdf"
+        blob = render_report(title, content)
         if not isinstance(blob, bytes) or not blob.startswith(b"%PDF"):
             raise RuntimeError("PDF generation failed.")
     else:

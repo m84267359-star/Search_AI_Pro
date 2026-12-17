@@ -1,3 +1,4 @@
+from services.token_direct_gateway import metered_request_generate
 # WEBSITE_AI_RELIABILITY_V2
 import json
 
@@ -219,7 +220,7 @@ class WebsiteTestingAgent:
 
         try:
 
-            response = self.client.models.generate_content(
+            response = metered_request_generate(self.client, feature='website_testing',
                 model=self.model,
                 contents=self.build_prompt(findings),
                 config={

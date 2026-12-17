@@ -174,6 +174,19 @@ def execute_node(node, previous, results, trigger_input=None, uid=None):
         return compare_condition(config, previous)
 
     if kind in AI_NODES:
+        # NEXUS_WORKFLOW_TOKEN_V4_2D: scope each Gemini node to the server-owned uid.
+        if kind == "agent":
+            import os
+            from services.token_agent_gateway import token_agent_scope, QuotaDenied
+            if uid is None:
+                if (
+                    os.getenv('NEXUS_TOKEN_AGENT_PILOT', 'false').lower() == 'true'
+                    or os.getenv('NEXUS_TOKEN_WORKFLOW_TEST_USER_ID', '').strip()
+                ):
+                    raise QuotaDenied('Workflow AI token owner unavailable')
+            else:
+                with token_agent_scope(uid, 'visual_workflow'):
+                    return execute_ai_node(kind, config, previous, trigger_input)
         return execute_ai_node(kind, config, previous, trigger_input)
 
     if kind in DATA_NODES:
